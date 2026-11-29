@@ -169,6 +169,86 @@ function opponentRunFatigue(session, support, minute) {
     basis: "simulated_repeat_workload_and_existing_match_tiredness" };
 }
 
+// A temporary movement of the defensive line during one existing run
+// sequence. Explicit ball-pressure and threat cues, not tracking estimates.
+export function resolveDynamicDefensiveLine(session,line,centreBacks,screen,support,baseRisk) {
+  if(session?.causalDynamicDefensiveLineVersion!==1||
+    !verifiedMatchLineup(session.lineupSnapshot)||!finite(baseRisk)||
+    centreBacks.length!==2||screen.length!==1||support.length!==5||
+    new Set(support.map(p=>p.playerId)).size!==5||
+    support.some(p=>p.matchScore<65))return null;
+  const cue=session.opponent?.tacticalBehaviour?.defensiveLineCue;
+  if(cue?.basis!=="authored_scenario"||cue.pattern!=="coordinated_433_breakthrough"||
+    !["open","closed"].includes(cue.ballPressure)||
+    !["depth","between_lines"].includes(cue.primaryThreat))return null;
+  const reads=p=>Array.isArray(p.sourcedDefensiveReactionSkills)&&
+    p.sourcedDefensiveReactionSkills.some(s=>["positioning","anticipation","game_reading","defensive_reading"].includes(s));
+  if(!centreBacks.every(p=>p.position==="CB"&&p.matchScore>=70&&reads(p))||
+    screen[0].roleId!=="balancing_six"||screen[0].matchScore<70)return null;
+  const score=session.score;
+  if(!finite(score?.for)||!finite(score?.against)||score.for<0||score.against<0)return null;
+  const levels=Object.keys(BREAKTHROUGH_LINE_EXPOSURE);
+  const index=levels.indexOf(line);
+  if(index<0)return null;
+  // The depth term reuses the existing .06 step. An opposing between-lines
+  // term explicitly prices the space yielded by dropping deeper. The weights
+  // are provisional game policy for the two scenario cues, not match data.
+  const depthWeight=cue.primaryThreat==="depth"?.8:.25;
+  const options=[{choice:"hold",line,depthChange:0,betweenLinesChange:0,probability:Math.max(.12,Math.min(.82,baseRisk))}];
+  for(const [choice,direction] of [["step_up",1],["drop",-1]]){
+    if(!levels[index+direction])continue;
+    if(choice==="step_up"&&(cue.ballPressure!=="closed"||cue.primaryThreat!=="between_lines"))continue;
+    if(choice==="drop"&&(cue.ballPressure!=="open"||cue.primaryThreat!=="depth"))continue;
+    const depthChange=BREAKTHROUGH_LINE_EXPOSURE[levels[index+direction]]-BREAKTHROUGH_LINE_EXPOSURE[line];
+    const betweenLinesChange=-direction*.10;
+    const probability=Math.max(.12,Math.min(.82,baseRisk+depthWeight*depthChange+(1-depthWeight)*betweenLinesChange));
+    options.push({choice,line:levels[index+direction],depthChange,betweenLinesChange,probability});
+  }
+  const chosen=options.reduce((a,b)=>b.probability<a.probability-1e-9?b:a);
+  const rounded=n=>Math.round(n*1000)/1000;
+  return {choice:chosen.choice,configuredLine:line,effectiveLine:chosen.line,
+    ballPressure:cue.ballPressure,primaryThreat:cue.primaryThreat,depthWeight,
+    depthChange:rounded(chosen.depthChange),betweenLinesChange:rounded(chosen.betweenLinesChange),
+    probability:chosen.probability,
+    alternatives:options.map(o=>({...o,depthChange:rounded(o.depthChange),betweenLinesChange:rounded(o.betweenLinesChange),probability:rounded(o.probability)})),
+    defenderIds:centreBacks.map(p=>p.playerId),screenId:screen[0].playerId,
+    basis:"authored_ball_pressure_and_space_tradeoff_not_tracking"};
+}
+
+// Collective pattern only: no observed runner IDs, target flank or tracking.
+export function resolveRunMarkingSystem(session, centreBacks, screen, left, right, baseRisk) {
+  const system=session?.markingSystem, shape=session?.opponent?.tacticalBehaviour;
+  if(session?.causalRunMarkingSystemVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||
+    shape?.attackingRunPattern!=="coordinated_433_breakthrough"||
+    ["defensiveLineCue","runnerHandoffCue","sideShiftCue","markingSystemCue"].some(k=>shape[k]!=null)||
+    !verifiedMatchLineup(session.lineupSnapshot)||!finite(baseRisk)||
+    centreBacks.length!==2||screen.length!==1||left.length!==1||right.length!==1)return null;
+  const unit=[...centreBacks,...screen,...left,...right];
+  if(new Set(unit.map(p=>p.playerId)).size!==5||unit.some(p=>p.matchScore<55)||
+    screen[0].position!=="DM"||screen[0].roleId!=="balancing_six"||
+    left[0].roleId!=="support_fullback"||right[0].roleId!=="support_fullback")return null;
+  const mean=ps=>ps.reduce((sum,p)=>sum+p.matchScore,0)/ps.length;
+  const baseline=Math.max(.12,Math.min(.82,baseRisk));
+  // Reallocate the same five players. Only the imbalance between the two
+  // responsibility units adds risk; do not count their general fit twice.
+  const option=(choice,primary,cover)=>{
+    const imbalance=Math.max(0,mean(unit)-Math.min(mean(primary),mean(cover)));
+    const penalty=Math.min(.06,imbalance*.003);
+    return {choice,primaryIds:primary.map(p=>p.playerId),coverIds:cover.map(p=>p.playerId),
+      imbalance,penalty,probability:Math.min(.82,baseline+penalty)};
+  };
+  const zonal=option("hold_zones",[...centreBacks,...screen],[...left,...right]);
+  const markers=centreBacks.filter(p=>p.sourcedDefensiveReactionSkills?.includes("marking"));
+  const man=markers.length===2?option("track_runs",centreBacks,[...screen,...left,...right]):null;
+  if(system==="man_oriented"&&!man)return null;
+  const selected=system==="zonal"?zonal:system==="man_oriented"?man:
+    man&&man.probability<zonal.probability?man:zonal;
+  return {system,choice:selected.choice,probability:selected.probability,baseline,
+    alternatives:{zonal,man_oriented:man},sourceBackedMarkerIds:markers.map(p=>p.playerId),
+    targetFlank:null,basis:"documented_collective_pattern_authored_responsibility_model_not_tracking"};
+}
+
 export function resolveOpponentRunSequence(session, { rng = Math.random, minute } = {}) {
   if (session?.causalOpponentRunVersion !== 1 ||
       session.opponent?.tacticalBehaviour?.attackingRunPattern !== "coordinated_433_breakthrough" ||
@@ -192,11 +272,13 @@ export function resolveOpponentRunSequence(session, { rng = Math.random, minute 
   // Bounded game heuristic, not an empirical rate. One draw for the complete
   // combination, no individual opponent skill or additional formation penalty.
   const fatigue = opponentRunFatigue(session, support, minute);
-  const probability = Math.max(0.12, Math.min(0.82,
-    0.50 + BREAKTHROUGH_LINE_EXPOSURE[line] +
+  const baseRisk=0.50 + BREAKTHROUGH_LINE_EXPOSURE[line] +
     (fatigue?.defendingFatigue || 0) - (fatigue?.opponentRunLoad || 0) -
     (avg - 65) * 0.004 - (floor - 65) * 0.001 -
-    (Math.min(...metrics) - 65) * 0.003));
+    (Math.min(...metrics) - 65) * 0.003;
+  const dynamicLine=resolveDynamicDefensiveLine(session,line,centreBacks,screen,support,baseRisk);
+  const runMarking=resolveRunMarkingSystem(session,centreBacks,screen,left,right,baseRisk);
+  const probability=dynamicLine?.probability??runMarking?.probability??Math.max(.12,Math.min(.82,baseRisk));
   const draw = rng();
   if (!finite(draw)) return null;
   const breakthrough = Math.max(0, Math.min(0.999999999, draw)) < probability;
@@ -207,9 +289,13 @@ export function resolveOpponentRunSequence(session, { rng = Math.random, minute 
     side: breakthrough ? "against" : null,
     probability: Math.round(probability * 1000) / 1000,
     xgDeltaFor: 0, xgDeltaAgainst: breakthrough ? 0.06 : -0.03,
-    cause: breakthrough
+    cause: (runMarking? (runMarking.choice==="track_runs"? "Stopperne har løperansvar, mens sekseren og backene sikrer rom. ": "Stopperne og sekseren holder sentrale soner; backene sikrer hver sin side. "):"") + (dynamicLine?.choice==="step_up"
+      ? "Ballfører er under press; forsvarslinjen støter samlet ett nivå for å komprimere mellomrommet. "
+      : dynamicLine?.choice==="drop"
+        ? "Ballfører kan spille fremover; forsvarslinjen faller av ett nivå for å beskytte bakrommet. "
+        : "") + (breakthrough
       ? "Motstanderens motsatte bevegelser og støtte åpner et gjennombruddsvindu bak eller mellom forsvarsleddene."
-      : "Stopperne holder dybden, midtbanen skjermer avlegget og backene sikrer løpsrommet.",
+      : "Stopperne holder dybden, midtbanen skjermer avlegget og backene sikrer løpsrommet."),
     steps: COORDINATED_RUNS.map((action, index) => ({
       action, order: index + 1,
       result: breakthrough || index === 0 ? "simulated_available" :
@@ -222,6 +308,8 @@ export function resolveOpponentRunSequence(session, { rng = Math.random, minute 
     evidence: { basis: "sourced_opponent_pattern_bounded_game_heuristic_not_observed",
       opponentPattern: "coordinated_433_breakthrough", defensiveLine: line,
       lineExposure: BREAKTHROUGH_LINE_EXPOSURE[line],
+      ...(dynamicLine?{dynamicLine}:{}),
+      ...(runMarking?{runMarking}:{}),
       balanceScore: metrics[0], restDefenseScore: metrics[1], weakestCoverFit: floor,
       supportingPlayers: support.map(({playerId, roleId, position, matchScore}) =>
         ({playerId, roleId, position, matchScore})),
@@ -293,6 +381,181 @@ function crossRecoveryRelease(session, profile, backs, centre, lineup, roll, cro
   };
 }
 
+// A switch demands two DIFFERENT tasks: close the delivery corridor and
+// preserve far-post protection. Scenario timing is explicit, not inferred
+// from a formation or an opponent's historic style.
+export function resolveCollectiveSideShift(session,left,right,centre,backs,crossProbability,boxProbability) {
+  if(session?.causalCollectiveSideShiftVersion!==1||
+    !verifiedMatchLineup(session.lineupSnapshot)||
+    left.length!==1||right.length!==1||centre.length!==1||backs.length!==2||
+    !finite(crossProbability)||!finite(boxProbability))return null;
+  const cue=session.opponent?.tacticalBehaviour?.sideShiftCue;
+  if(cue?.basis!=="authored_scenario"||cue.pattern!=="central_switch_early_cross"||
+    cue.coordinateFrame!=="defending_goal_y0_right_xmax"||
+    !["left","right"].includes(cue.targetFlank)||cue.farPostRunner!==true||
+    !finite(cue.deliveryDeadlineSeconds)||cue.deliveryDeadlineSeconds<=0||
+    !finite(cue.farPostDeadlineSeconds)||cue.farPostDeadlineSeconds<cue.deliveryDeadlineSeconds||
+    cue.farPostDeadlineSeconds>20)return null;
+  const near=cue.targetFlank==="left"?left[0]:right[0];
+  const far=cue.targetFlank==="left"?right[0]:left[0];
+  const pivot=centre[0],unit=[near,far,pivot,...backs];
+  if(new Set(unit.map(p=>p.playerId)).size!==5||
+    near.roleId!=="support_fullback"||far.roleId!=="support_fullback"||
+    pivot.roleId!=="balancing_six"||unit.some(p=>p.matchScore<65)||
+    cue.nearDefenderId!==near.playerId||cue.farDefenderId!==far.playerId||
+    cue.screenId!==pivot.playerId)return null;
+  const times=cue.arrivalSecondsByPlayerId;
+  if(!times||typeof times!=="object"||Array.isArray(times)||
+    Object.keys(times).length!==3||![near,pivot,far].every(p=>
+      Object.prototype.hasOwnProperty.call(times,p.playerId)&&
+      finite(times[p.playerId])&&times[p.playerId]>=0&&times[p.playerId]<=20))return null;
+  const nearReady=times[near.playerId]<=cue.deliveryDeadlineSeconds;
+  const screenReady=times[pivot.playerId]<=cue.deliveryDeadlineSeconds;
+  const farReady=times[far.playerId]<=cue.farPostDeadlineSeconds;
+  const coordinated=nearReady&&screenReady;
+  const clamp=p=>Math.max(.12,Math.min(.82,p));
+  // Credit an explicitly timed joint closure once, only at the delivery
+  // gate. Late cover at the far post changes ONLY conditional box exposure.
+  // These are bounded game adjustments, not measured crossing frequencies.
+  const cross=clamp(crossProbability+(coordinated?-.06:.06));
+  const box=clamp(boxProbability+(farReady?0:.10));
+  return {basis:"authored_side_shift_timing_not_observed",targetFlank:cue.targetFlank,
+    nearDefenderId:near.playerId,farDefenderId:far.playerId,screenId:pivot.playerId,
+    deliveryDeadlineSeconds:cue.deliveryDeadlineSeconds,farPostDeadlineSeconds:cue.farPostDeadlineSeconds,
+    arrivalSecondsByPlayerId:{...times},nearReady,screenReady,farReady,
+    deliveryStatus:coordinated?"coordinated":"late",
+    farPostStatus:farReady?"covered":"late",
+    crossProbability:cross,boxProbability:box};
+}
+
+// An explicit runner handoff is distinct from arriving in the far-post zone.
+// Only evaluate it when both underlying side-shift tasks are evidenced.
+// No assumption about which opponent is present or where a nominal role stands.
+export function resolveDefensiveRunnerHandoff(session,sideShift,backs,boxProbability) {
+  if(session?.causalDefensiveRunnerHandoffVersion!==1||!sideShift||
+    !sideShift.farReady||!finite(boxProbability)||backs.length!==2)return null;
+  const cue=session.opponent?.tacticalBehaviour?.runnerHandoffCue;
+  if(cue?.basis!=="authored_scenario"||cue.pattern!=="central_switch_early_cross"||
+    cue.targetFlank!==sideShift.targetFlank||cue.fromZone!=="central_box"||
+    cue.toZone!=="far_post"||typeof cue.scenarioRunnerId!=="string"||
+    !cue.scenarioRunnerId.trim()||cue.toDefenderId!==sideShift.farDefenderId||
+    cue.fromDefenderId===cue.toDefenderId||
+    !finite(cue.releaseSeconds)||!finite(cue.takeoverSeconds)||
+    cue.releaseSeconds<sideShift.deliveryDeadlineSeconds||
+    cue.releaseSeconds>sideShift.farPostDeadlineSeconds||
+    cue.takeoverSeconds<sideShift.arrivalSecondsByPlayerId[cue.toDefenderId]||
+    cue.takeoverSeconds>20||typeof cue.receiverAcknowledged!=="boolean")return null;
+  const from=backs.find(p=>p.playerId===cue.fromDefenderId);
+  const to=session.lineupSnapshot.find(p=>p.playerId===cue.toDefenderId);
+  const reads=p=>Array.isArray(p?.sourcedDefensiveReactionSkills)&&
+    p.sourcedDefensiveReactionSkills.some(s=>["marking","positioning","anticipation","game_reading","defensive_reading"].includes(s));
+  if(!from||!to||from.matchScore<70||to.matchScore<70||!reads(from)||!reads(to))return null;
+  const gap=Math.max(0,cue.takeoverSeconds-cue.releaseSeconds);
+  const covered=cue.receiverAcknowledged&&gap===0;
+  // A failed handoff exposes the SAME far-post finishing gate. Do not
+  // stack with a late arrival: that failure was already priced by sideShift.
+  const p=Math.max(.12,Math.min(.82,boxProbability+(covered?0:.10)));
+  return {basis:"authored_runner_handoff_not_observed",scenarioRunnerId:cue.scenarioRunnerId,
+    fromDefenderId:from.playerId,toDefenderId:to.playerId,fromZone:cue.fromZone,toZone:cue.toZone,
+    releaseSeconds:cue.releaseSeconds,takeoverSeconds:cue.takeoverSeconds,
+    gapSeconds:Math.round(gap*1000)/1000,receiverAcknowledged:cue.receiverAcknowledged,
+    status:covered?"continuous":"uncovered",boxProbability:p};
+}
+
+// An explicitly selected marking system changes responsibility, not a
+// universal defending bonus. Compare the same two runners and one existing
+// box gate. The alternative timing is scenario input, not inferred tracking.
+export function resolveDefensiveMarkingSystem(session,sideShift,handoff,backs,centre,baseBoxProbability) {
+  const system=session?.markingSystem;
+  if(session?.causalDefensiveMarkingSystemVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||!sideShift?.farReady||
+    !handoff||!finite(baseBoxProbability)||backs.length!==2||centre.length!==1)return null;
+  const cue=session.opponent?.tacticalBehaviour?.markingSystemCue;
+  if(cue?.basis!=="authored_scenario"||cue.pattern!=="central_switch_early_cross"||
+    cue.targetFlank!==sideShift.targetFlank||cue.scenarioRunnerId!==handoff.scenarioRunnerId||
+    typeof cue.secondScenarioRunnerId!=="string"||!cue.secondScenarioRunnerId.trim()||
+    cue.secondScenarioRunnerId===cue.scenarioRunnerId||
+    cue.followDefenderId!==handoff.fromDefenderId||
+    cue.replacementDefenderId!==centre[0].playerId||
+    cue.replacementDefenderId===cue.followDefenderId||
+    !finite(cue.followArrivalSeconds)||cue.followArrivalSeconds<0||cue.followArrivalSeconds>20||
+    !finite(cue.replacementArrivalSeconds)||cue.replacementArrivalSeconds<0||cue.replacementArrivalSeconds>20||
+    !finite(cue.secondRunnerDeadlineSeconds)||cue.secondRunnerDeadlineSeconds<sideShift.deliveryDeadlineSeconds||
+    cue.secondRunnerDeadlineSeconds>sideShift.farPostDeadlineSeconds||
+    typeof cue.centralZoneCoveredIfHold!=="boolean")return null;
+  const follower=backs.find(p=>p.playerId===cue.followDefenderId);
+  const replacement=centre[0];
+  const skill=(p,keys)=>Array.isArray(p?.sourcedDefensiveReactionSkills)&&p.sourcedDefensiveReactionSkills.some(s=>keys.includes(s));
+  if(!follower||follower.matchScore<70||replacement.matchScore<70||
+    replacement.roleId!=="balancing_six"||
+    !skill(follower,["marking","positioning"])||
+    !skill(replacement,["positioning","anticipation","defensive_reading","game_reading"]))return null;
+  const followReady=cue.followArrivalSeconds<=sideShift.farPostDeadlineSeconds;
+  const replacementReady=sideShift.screenReady&&cue.replacementArrivalSeconds<=cue.secondRunnerDeadlineSeconds;
+  const zonal={choice:"handoff",runnerCovered:handoff.status==="continuous",
+    centralCovered:cue.centralZoneCoveredIfHold};
+  const man={choice:"follow",runnerCovered:followReady,centralCovered:replacementReady};
+  // Hybrid keeps zonal responsibility if the exchange is secure. Otherwise
+  // the stopper follows ONLY when a verified replacement protects the centre.
+  const hybrid=handoff.status==="continuous"?zonal:
+    followReady&&replacementReady?man:zonal;
+  const chosen=system==="zonal"?zonal:system==="man_oriented"?man:hybrid;
+  // Two missing responsibilities are alternative openings of the SAME box
+  // gate. Never stack on the previous handoff or late far-post penalty.
+  const exposed=!chosen.runnerCovered||!chosen.centralCovered;
+  return {system,choice:chosen.choice,runnerCovered:chosen.runnerCovered,
+    centralCovered:chosen.centralCovered,followDefenderId:follower.playerId,
+    replacementDefenderId:replacement.playerId,scenarioRunnerId:cue.scenarioRunnerId,
+    secondScenarioRunnerId:cue.secondScenarioRunnerId,
+    alternatives:{zonal,man_oriented:man,hybrid},
+    boxProbability:Math.max(.12,Math.min(.82,baseBoxProbability+(exposed?.10:0))),
+    basis:"authored_two_runner_responsibility_tradeoff_not_observed"};
+}
+
+// Ordinary league fallback: compare responsibility units against the
+// documented switch/cross pattern without inventing individual runner cues.
+// With no confirmed target flank, both backs must be considered.
+export function resolveLeagueMarkingSystem(session,left,right,centre,backs,profile,baseBoxProbability) {
+  const system=session?.markingSystem,shape=session.opponent?.tacticalBehaviour;
+  if(session?.causalLeagueMarkingSystemVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||
+    shape?.attackingRunPattern!=="central_switch_early_cross"||
+    ["sideShiftCue","runnerHandoffCue","markingSystemCue"].some(k=>shape[k]!=null)||
+    !verifiedMatchLineup(session.lineupSnapshot)||left.length!==1||right.length!==1||
+    centre.length!==1||backs.length!==2||!finite(baseBoxProbability))return null;
+  const unit=[...backs,...centre,...left,...right];
+  if(new Set(unit.map(p=>p.playerId)).size!==5||
+    unit.some(p=>p.matchScore<55)||
+    left[0].roleId!=="support_fullback"||right[0].roleId!=="support_fullback"||
+    centre[0].roleId!=="balancing_six")return null;
+  const boxRisk=ps=>{
+    const fits=ps.map(p=>p.matchScore);
+    const avg=fits.reduce((a,b)=>a+b,0)/fits.length;
+    return Math.max(.12,Math.min(.82,.52-(profile.restDefenseScore-65)*.004-
+      (profile.balanceScore-65)*.002-(avg-65)*.003-(Math.min(...fits)-65)*.002));
+  };
+  const zonal={choice:"zone_cover",playerIds:unit.map(p=>p.playerId),probability:boxRisk(unit)};
+  // Source-backed marking, not just a centre-back role, is required to
+  // offer individual tracking. The screen and both flanks still cover space.
+  const markers=backs.filter(p=>Array.isArray(p.sourcedDefensiveReactionSkills)&&
+    p.sourcedDefensiveReactionSkills.includes("marking"));
+  const man=markers.length===2?{choice:"track_box_runs",playerIds:backs.map(p=>p.playerId),
+    supportingSpaceIds:[...centre,...left,...right].map(p=>p.playerId),
+    probability:Math.max(.12,Math.min(.82,Math.max(boxRisk(backs),boxRisk([...centre,...left,...right]))))}:null;
+  if(system==="man_oriented"&&!man)return null;
+  const selected=system==="zonal"?zonal:system==="man_oriented"?man:
+    man&&man.probability<zonal.probability?man:zonal;
+  // Replace only the existing box gate; limit the scope of a provisional
+  // role-based model. No assumed marking distances, individual opponents,
+  // pass destination or bonus for choosing a specific label.
+  const probability=Math.max(.12,Math.min(.82,Math.max(baseBoxProbability-.08,
+    Math.min(baseBoxProbability+.08,selected.probability))));
+  return {system,choice:selected.choice,boxProbability:probability,
+    baselineBoxProbability:baseBoxProbability,alternatives:{zonal,man_oriented:man},
+    sourceBackedMarkerIds:markers.map(p=>p.playerId),targetFlank:null,
+    basis:"documented_collective_pattern_verified_roles_not_observed"};
+}
+
 export function resolveOpponentSwitchCrossSequence(session, { rng = Math.random } = {}) {
   if (session?.causalOpponentSwitchCrossVersion !== 1 ||
       session.opponent?.tacticalBehaviour?.attackingRunPattern !== "central_switch_early_cross" ||
@@ -312,10 +575,18 @@ export function resolveOpponentSwitchCrossSequence(session, { rng = Math.random 
   const average = ps => ps.reduce((n,p)=>n+p.matchScore,0)/ps.length;
   const floor = ps => Math.min(...ps.map(p=>p.matchScore));
   const clamp = v => Math.max(0.12,Math.min(0.82,v));
-  const crossProbability = clamp(0.54 - (widthScore-65)*0.004 -
+  let crossProbability = clamp(0.54 - (widthScore-65)*0.004 -
     (balanceScore-65)*0.002 - (average(wideUnit)-65)*0.003 - (floor(wideUnit)-65)*0.002);
-  const boxProbability = clamp(0.52 - (restDefenseScore-65)*0.004 -
+  let boxProbability = clamp(0.52 - (restDefenseScore-65)*0.004 -
     (balanceScore-65)*0.002 - (average(boxUnit)-65)*0.003 - (floor(boxUnit)-65)*0.002);
+  const sideShift=resolveCollectiveSideShift(session,left,right,centre,backs,crossProbability,boxProbability);
+  if(sideShift){crossProbability=sideShift.crossProbability;boxProbability=sideShift.boxProbability;}
+  const runnerHandoff=resolveDefensiveRunnerHandoff(session,sideShift,backs,boxProbability);
+  const marking=resolveDefensiveMarkingSystem(session,sideShift,runnerHandoff,backs,centre,boxProbability);
+  if(marking)boxProbability=marking.boxProbability;
+  else if(runnerHandoff)boxProbability=runnerHandoff.boxProbability;
+  const leagueMarking=resolveLeagueMarkingSystem(session,left,right,centre,backs,profile,boxProbability);
+  if(leagueMarking)boxProbability=leagueMarking.boxProbability;
   const draw = rng();
   if (!finite(draw)) return null;
   const roll = Math.max(0,Math.min(0.999999999,draw));
@@ -338,11 +609,15 @@ export function resolveOpponentSwitchCrossSequence(session, { rng = Math.random 
     side:chanceWindow?"against":counterattack?"for":null,
     probability:Math.round(crossProbability*boxProbability*1000)/1000,
     xgDeltaFor:counterattack?0.06:0, xgDeltaAgainst:chanceWindow?0.07:status==="wide_contained"?-0.03:-0.02,
-    cause:counterattack?"Innlegget brytes, og kontrollert gjenvinning frigjør en fremoverpasning til bakromsspissen før motstanderen organiserer seg.":status==="wide_contained"
+    cause:(leagueMarking&&crossAvailable?
+      (leagueMarking.choice==="track_box_runs"?"Kildebelagte markeringsspillere følger boksløpene, med separat romsikring. ":"Soneforsvaret fordeler boksdekningen mellom stoppere, sekser og begge backer. "):"")+(marking&&crossAvailable?
+      (marking.choice==="follow"?"Stopperen følger løperen over i neste sone. ":"Løperen overlates til neste soneforsvarer. ")+
+      (marking.runnerCovered?"Løperen er dekket. ":"Løperen blir fri. ")+
+      (marking.centralCovered?"Sentralt rom er sikret. ":"Sentralt rom blir ubeskyttet. "):"")+(runnerHandoff&&crossAvailable&&!marking?(runnerHandoff.status==="continuous"?"Stopper og motsatt back overleverer løperen uten å slippe dekningen. ":"Overleveringen av løperen brytes, selv om motsatt back er i sikringsrommet. "):"")+(sideShift?(sideShift.deliveryStatus==="coordinated"?"Ballnær back og sekser forskyver i tide. ":"Ballnær forskyvning kommer for sent. ") + (crossAvailable&&!sideShift.farReady?"Motsatt back rekker ikke å sikre bakre stolpe. ":""):"")+(counterattack?"Innlegget brytes, og kontrollert gjenvinning frigjør en fremoverpasning til bakromsspissen før motstanderen organiserer seg.":status==="wide_contained"
       ?"Kantforsvaret stenger innleggsvinduet etter spillvendingen."
       :status==="box_contained"
         ?"Innlegget kommer frem til boksen, men stopperne og midtbanestøtten kontrollerer avslutningsrommet."
-        :"Spillvendingen frigjør kanten, og samtidige boksløp åpner et avslutningsvindu.",
+        :"Spillvendingen frigjør kanten, og samtidige boksløp åpner et avslutningsvindu."),
     steps:[...actions.map((action,index)=>({action,order:index+1,
       result:status==="wide_contained"?(index===0?"simulated_available":index===1?"countered":"not_reached"):
         ["box_contained","counterattack"].includes(status)?(index===3?"countered":"simulated_available"):"simulated_available"})),
@@ -352,7 +627,11 @@ export function resolveOpponentSwitchCrossSequence(session, { rng = Math.random 
       nextManagerResponse:"Forskyv mot kanten tidlig, men la stopperne og sekseren sikre innløpene.",
       automaticallyExecuted:false},
     evidence:{basis:"sourced_opponent_pattern_bounded_game_heuristic_not_observed",
-      opponentPattern:"central_switch_early_cross",targetFlank:null,
+      opponentPattern:"central_switch_early_cross",targetFlank:sideShift?.targetFlank??null,
+      ...(sideShift?{collectiveSideShift:sideShift}:{}),
+      ...(runnerHandoff&&crossAvailable?{runnerHandoff}:{}),
+      ...(marking&&crossAvailable?{markingSystem:marking}:{}),
+      ...(leagueMarking?{leagueMarkingSystem:leagueMarking}:{}),
       crossProbability:Math.round(crossProbability*1000)/1000,
       conditionalBoxProbability:Math.round(boxProbability*1000)/1000,
       widthScore,balanceScore,restDefenseScore,
@@ -733,6 +1012,34 @@ function resolveVikingShortCombination(planId,units,roll,weight){
 
 // Schou-era offensive fullbacks: a sourced general principle, not an observed
 // flank, exact combination, opponent XI or measured historical probability.
+// Overlap: the wide gate remains independent of the box responsibility.
+function resolveOverlapMarking(session,backs,screen,wide,finish){
+  const system=session.markingSystem;
+  if(session.causalOverlapMarkingVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||
+    backs.length!==2||screen.length!==1||wide.length<2||
+    screen[0].position!=="DM"||screen[0].roleId!=="balancing_six"||
+    new Set([...backs,...screen,...wide].map(p=>p.playerId)).size!==3+wide.length||
+    [...backs,...screen,...wide].some(p=>p.matchScore<55))return null;
+  const mean=ps=>ps.reduce((sum,p)=>sum+p.matchScore,0)/ps.length;
+  const clamp=v=>Math.max(.12,Math.min(.82,v));
+  const box=[...backs,...screen];
+  // Same underlying fit; a bounded cost for uneven responsibility units.
+  // Shared zones provisionally halve individual mismatch cost. Tracking prices
+  // the weaker of the two distinct runner/space-cover units instead.
+  const zoneCost=Math.min(.06,Math.max(0,mean(box)-Math.min(...box.map(p=>p.matchScore)))*.0015);
+  const markerIds=backs.filter(p=>Array.isArray(p.sourcedDefensiveReactionSkills)&&p.sourcedDefensiveReactionSkills.includes("marking")).map(p=>p.playerId);
+  const manCost=Math.min(.06,Math.max(0,mean(box)-Math.min(mean(backs),mean(screen)))*.003);
+  const zonal={choice:"box_zones",probability:clamp(finish+zoneCost),coverIds:box.map(p=>p.playerId)};
+  const man=markerIds.length===2?{choice:"box_runner_tracking",probability:clamp(finish+manCost),markerIds,coverIds:screen.map(p=>p.playerId)}:null;
+  if(system==="man_oriented"&&!man)return null;
+  const selected=system==="zonal"?zonal:system==="man_oriented"?man:
+    man&&man.probability<zonal.probability?man:zonal;
+  return {system,choice:selected.choice,probability:selected.probability,baseline:finish,
+    alternatives:{zonal,man_oriented:man},sourceBackedMarkerIds:markerIds,
+    wideSupportIds:wide.map(p=>p.playerId),basis:"authored_box_responsibility_not_observed"};
+}
+
 export function resolveOpponentFullbackOverlap(session,{rng=Math.random}={}){
   if(session?.causalOpponentFullbackOverlapVersion!==1||
       session.opponent?.tacticalBehaviour?.attackingRunPattern!=="rehearsed_fullback_overlap"||
@@ -759,7 +1066,9 @@ export function resolveOpponentFullbackOverlap(session,{rng=Math.random}={}){
   const box=[...backs,...screen];
   const boxFit=box.reduce((sum,p)=>sum+p.matchScore,0)/box.length;
   const overlap=clamp(0.58-(wideCover-65)*0.006-(balanceScore-65)*0.002);
-  const finish=clamp(0.51-(boxFit-65)*0.004-(restDefenseScore-65)*0.004);
+  const baseFinish=clamp(0.51-(boxFit-65)*0.004-(restDefenseScore-65)*0.004);
+  const marking=resolveOverlapMarking(session,backs,screen,wide,baseFinish);
+  const finish=marking?.probability??baseFinish;
   const draw=rng();if(!finite(draw))return null;
   const rawRoll=Math.max(0,Math.min(0.999999999,draw));
   const shortUnits=session.causalOpponentShortCombinationVersion===1&&
@@ -778,9 +1087,9 @@ export function resolveOpponentFullbackOverlap(session,{rng=Math.random}={}){
   return {version:6,situation:"opponent_fullback_overlap",planId,route:"rehearsed_fullback_overlap",
     status,side:success?"against":null,probability:rounded(overlap*finish),
     xgDeltaFor:0,xgDeltaAgainst:success?0.07:available?-0.02:-0.03,
-    cause:success?"Kant og overlappende back skaper innleggsrom, og motstanderen finner et avslutningsvindu.":
+    cause:(marking&&available?(marking.choice==="box_runner_tracking"?"Stopperne følger boksløp med sekseren i romsikring. ":"Stopperne og sekseren deler boksens soner. "):"")+(success?"Kant og overlappende back skaper innleggsrom, og motstanderen finner et avslutningsvindu.":
       available?"Overlappingen kommer frem, men stopperne og sentral sikring kontrollerer boksen.":
-      "Kantstøtten og backen fordeler dekningen og stanser overlappingen.",
+      "Kantstøtten og backen fordeler dekningen og stanser overlappingen."),
     steps:actions.map((action,i)=>({action,order:i+1,result:i===0||success||(available&&i<3)?"simulated_available":
       !available&&i>1?"not_reached":"countered"})),
     counterplay:{status:success?"not_triggered":"simulated_counter",
@@ -790,7 +1099,7 @@ export function resolveOpponentFullbackOverlap(session,{rng=Math.random}={}){
     evidence:{basis:"sourced_overlap_principle_generic_game_hypothesis_not_observed",opponentPattern:"rehearsed_fullback_overlap",
       opponentPlayerId:null,targetFlank:flank,flankSelectionBasis:"simulated_weakest_verified_wide_unit",
       leftCover:rounded(leftCover),rightCover:rounded(rightCover),overlapProbability:rounded(overlap),
-      conditionalBoxProbability:rounded(finish),wideSupport:wide.map(p=>p.playerId),boxSupport:box.map(p=>p.playerId),
+      conditionalBoxProbability:rounded(finish),...(marking?{overlapMarking:marking}:{}),wideSupport:wide.map(p=>p.playerId),boxSupport:box.map(p=>p.playerId),
       supportingPlayers:[...wide,...box].map(({playerId,position,roleId,matchScore})=>({playerId,position,roleId,matchScore})),
       ...(shortUnits?{shortCombinationWeight:shortWeight,selectedPattern:"rehearsed_fullback_overlap"}:{}),
       eventCount:1,randomDraws:1}};

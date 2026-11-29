@@ -1,4 +1,4 @@
-import { createLineupSnapshot, attributeGoal, createMatchPlayerStats, sourcedRecoverySkillsForPlayer, sourcedDefensiveReactionSkillsForPlayer, sourcedCreativeSkillsForPlayer, sourcedAerialSkillsForPlayer, sourcedHoldUpSkillsForPlayer } from "./football-player-stats.js";
+import { createLineupSnapshot, attributeGoal, createMatchPlayerStats, sourcedRecoverySkillsForPlayer, sourcedDefensiveReactionSkillsForPlayer, sourcedCreativeSkillsForPlayer, sourcedAerialSkillsForPlayer, sourcedHoldUpSkillsForPlayer, sourcedReceivingSkillsForPlayer } from "./football-player-stats.js";
 import { applySubstitution, aggregateSourcedMetricBonuses, createBenchSnapshot, playedPlayersFor, sourcedMetricBonusesForAssignment } from "./football-substitutions.js";
 import { evaluateTrainingDecisionSupport } from "./football-training-week.js";
 import { buildMatchExplanation } from "./football-match-explanation-engine.js";
@@ -1716,6 +1716,15 @@ export function resolveMatchdayDecision({ event, option, tacticalProfile, matchE
 
 // Oppretter en ny kampdagsesjon med motstander, snapshots og genererte
 // hendelser. app.js eier lagringen (localStorage) og faseflyten.
+export const MATCH_MARKING_SYSTEMS=Object.freeze(["zonal","man_oriented","hybrid"]);
+
+export function applyMatchMarkingSystem(session,system) {
+  if(session?.causalDefensiveMarkingSystemVersion!==1||session.phase==="resolved"||
+    !MATCH_MARKING_SYSTEMS.includes(system)||session.markingSystem===system)return session;
+  return {...session,markingSystem:system,markingSystemChanges:[...asArray(session.markingSystemChanges),
+    {from:session.markingSystem??null,to:system,afterSegments:asArray(session.timeline).length}]};
+}
+
 export function createMatchdaySession({ teamFit, formation, tactic, activeClassifications, coachContext, opponent, trainingFocus, formationKnowledge, offPitchContext, relationships, staffIdentity, roleFamiliarityBonus, weaknessWorkBonus, benchPlayers, roles, conditionPenalty, conditionByPlayerId, opponentAnalysisPlan } = {}) {
   const matchOpponent = opponent || pickOpponentProfile();
 
@@ -1814,12 +1823,19 @@ export function createMatchdaySession({ teamFit, formation, tactic, activeClassi
     // original v6 build-up model until their match is completed.
     causalTransitionsVersion: 1,
     // New matches only: compare documented support roles before the same high-press phase.
-    causalMeetingForwardDecisionVersion: 3,
+    causalMeetingForwardDecisionVersion: 4,
     causalDirectFlickVersion: 1,
     // Activate causal compact-block actions only for newly started matches.
     causalCompactBlockVersion: 1,
     // Only new matches opt in to pre-chance pressing/escape sequences.
     causalPressingVersion: 1,
+    causalFirstDefenderDecisionVersion: 1,
+    causalFirstDefenderSteeringVersion: 1,
+    causalDefensiveTriangleVersion: 1,
+    causalFirstDefenderDuelVersion: 1,
+    causalCollectivePressTriggerVersion: 1,
+    causalCollectiveRestPressVersion: 1,
+    causalFalsePressVersion: 1,
     // v7.1: new matches can adapt a KNOWN switch-play route after an
     // evidenced opponent reaction; existing saves retain their prior logic.
     causalOpponentFlankAdaptationVersion: 1,
@@ -1862,8 +1878,16 @@ export function createMatchdaySession({ teamFit, formation, tactic, activeClassi
     causalDirectionalSequenceVersion: 1,
     // Only new matches can resolve a sourced opponent off-ball run pattern.
     causalOpponentRunVersion: 1,
+    causalRunMarkingSystemVersion: 1,
+    causalDynamicDefensiveLineVersion: 1,
     // New matches can resolve a sourced switch-to-cross attack pattern.
     causalOpponentSwitchCrossVersion: 1,
+    causalCollectiveSideShiftVersion: 1,
+    causalDefensiveRunnerHandoffVersion: 1,
+    causalDefensiveMarkingSystemVersion: 1,
+    causalLeagueMarkingSystemVersion: 1,
+    markingSystem: MATCH_MARKING_SYSTEMS.includes(tactic?.markingSystem)?tactic.markingSystem:null,
+    markingSystemChanges: [],
     causalOpponentZonalShiftVersion: 1,
     causalOpponentRehearsedOutletVersion: 1,
     causalOpponentDirectSecondBallVersion: 1,
@@ -1871,6 +1895,7 @@ export function createMatchdaySession({ teamFit, formation, tactic, activeClassi
     causalSourcedCreativeBreakthroughVersion: 1,
     causalOpponentCreativeAlternativeVersion: 1,
     causalOpponentFullbackOverlapVersion: 1,
+    causalOverlapMarkingVersion: 1,
     causalOpponentShortCombinationVersion: 1,
     causalOpponentAttackAdaptationVersion: 1,
     causalOpponentThreeSpaceVersion: 1,
@@ -2066,6 +2091,7 @@ export function applyMatchPlanChange(session, nextPlan, { opponent, currentTeamF
         sourcedCreativeSkills: sourcedCreativeSkillsForPlayer(assignments[i].player),
         sourcedAerialSkills: sourcedAerialSkillsForPlayer(assignments[i].player),
         sourcedHoldUpSkills: sourcedHoldUpSkillsForPlayer(assignments[i].player),
+        sourcedReceivingSkills: sourcedReceivingSkillsForPlayer(assignments[i].player),
         sourcedMetricBonuses: sourcedMetricBonusesForAssignment(assignments[i], nextPlan)
       }));
       const activeBonuses = aggregateSourcedMetricBonuses(updatedLineup);
@@ -3174,6 +3200,8 @@ export function finalizeMatchdaySession(session) {
     substitutions: substitutions.map((entry) => ({ ...entry })),
     minuteLog: asArray(session.minuteLog).map((entry) => ({ ...entry })),
     activePlanSnapshot: session.activePlanSnapshot || session.tacticSnapshot || null,
+    ...(session.causalDefensiveMarkingSystemVersion===1?{markingSystem:session.markingSystem??null,
+      markingSystemChanges:asArray(session.markingSystemChanges).map(entry=>({...entry}))}:{}),
     decisionTotals: totals,
     bestDecision: bestDecision
       ? { label: bestDecision.optionLabel, eventTitle: bestDecision.eventTitle, tone: bestDecision.tone }
