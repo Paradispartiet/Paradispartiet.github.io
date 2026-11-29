@@ -113,7 +113,7 @@ export function opponentPressWorkload(session) {
         !finite(period.expectedGoals?.for) || !finite(period.expectedGoals?.against)) continue;
     const phase = period.tacticalPhase;
     if (phase?.situation === "high_press_vs_build_up" &&
-        ["breakthrough", "turnover"].includes(phase.status) &&
+        ["breakthrough", "turnover", "retained"].includes(phase.status) &&
         phase.evidence?.coordination === "collective") {
       highPress++;
     } else if (phase?.situation === "our_press_vs_opponent_build_up" &&
@@ -144,7 +144,7 @@ function buildUpProbability(players, metricValues, pressure, workload, coverPena
 // an actual linking striker AND two distinct, role-suitable layoff options.
 // Never interpret missing cover as an available outlet. No extra RNG or xG.
 export function resolveMeetingForwardChoice(session, pressure, workload) {
-  if (![1, 2].includes(session?.causalMeetingForwardDecisionVersion) ||
+  if (![1, 2, 3].includes(session?.causalMeetingForwardDecisionVersion) ||
       selectedRoute(session)?.name !== "third_man" || !finite(pressure)) return null;
   const shape = session.opponent?.tacticalBehaviour;
   const laneCover = shape?.passingLaneCover;
@@ -186,7 +186,7 @@ export function resolveMeetingForwardChoice(session, pressure, workload) {
   const depthRunner = best(["ST"], ["channel_runner", "advanced_forward"]);
   const highLine = session.opponent?.styleTraits?.highLine;
   const depth = profile.depthScore;
-  if (session.causalMeetingForwardDecisionVersion === 2 &&
+  if (session.causalMeetingForwardDecisionVersion >= 2 &&
       finite(highLine) && highLine >= 62 && highLine <= 100 &&
       finite(depth) && depth >= 0 && depth <= 100 &&
       depthRunner && depthRunner.playerId !== forward.playerId &&
@@ -196,13 +196,72 @@ export function resolveMeetingForwardChoice(session, pressure, workload) {
     alternatives.push(make("turn_and_release", depthRunner,
       ["buildUpScore", "depthScore"], laneCover === "central" ? 0.25 : 0.05));
   }
-  const selected = alternatives.slice().sort((a,b) => b.probability-a.probability ||
+  let selected = alternatives.slice().sort((a,b) => b.probability-a.probability ||
     Number(b.choice === (laneCover === "central" ? "wide_layoff" : "central_layoff")) -
     Number(a.choice === (laneCover === "central" ? "wide_layoff" : "central_layoff")))[0];
-  return {...selected, forward, version: alternatives.length > 2 ? 2 : 1, alternatives: alternatives.map(a => ({
+  // Retention is a different objective, not a more profitable breakthrough.
+  // Only in a patient plan, with a known non-losing score and a documented
+  // shielding skill, accept slower progress when the attacking options are poor.
+  const planId = session.activePlanSnapshot?.id || session.tacticSnapshot?.id || session.selectedTacticId;
+  const support = best(["DM","CM"], ["balancing_six","holding_midfielder","deep_playmaker","regista","box_to_box"]);
+  const score = session.score;
+  if (session.causalMeetingForwardDecisionVersion === 3 &&
+      planId === "patient_build_up" && finite(score?.for) && finite(score?.against) &&
+      score.for >= 0 && score.against >= 0 && score.for >= score.against &&
+      forward.sourcedHoldUpSkills?.includes("hold_up_play") && support &&
+      selected.probability <= 0.45) {
+    const retain = make("shield_and_recycle", support, ["buildUpScore","balanceScore"],
+      laneCover === "central" ? 0.10 : 0.03);
+    // Compare success probabilities, not additive xG. The thresholds are
+    // explicit game-policy heuristics, not measured football behaviour.
+    if (retain.probability >= selected.probability + 0.05) {
+      alternatives.push(retain);
+      selected = retain;
+    }
+  }
+  return {...selected, forward, version: selected.choice === "shield_and_recycle" ? 3 : alternatives.length > 2 ? 2 : 1, alternatives: alternatives.map(a => ({
     choice: a.choice, receiverId: a.receiver.playerId, coverPenalty: a.penalty,
     probability: Math.round(a.probability*1000)/1000
   }))};
+}
+
+// A direct-plan aerial flick is a game-model candidate, not an observed
+// aerial duel. Require a source-backed heading skill and distinct runners.
+export function resolveDirectFlickChoice(session, pressure, workload, baselineProbability) {
+  const plan = session?.activePlanSnapshot?.id || session?.tacticSnapshot?.id || session?.selectedTacticId;
+  const shape = session?.opponent?.tacticalBehaviour;
+  const line = session?.opponent?.styleTraits?.highLine;
+  if (session?.causalDirectFlickVersion !== 1 || plan !== "direct_second_balls" ||
+      shape?.pressCoordination !== "collective" ||
+      !["central", "wide"].includes(shape.passingLaneCover) ||
+      !finite(line) || line < 62 || line > 100 || !finite(pressure) ||
+      !finite(baselineProbability)) return null;
+  const lineup = session.lineupSnapshot;
+  const profile = session.teamFitSnapshot?.tacticalProfile;
+  if (!Array.isArray(lineup) || lineup.length !== 11 ||
+      lineup.some(p => !p?.playerId || p.matchFitKnown !== true ||
+        !finite(p.matchScore) || p.matchScore < 0 || p.matchScore > 100) ||
+      new Set(lineup.map(p=>p.playerId)).size !== 11 ||
+      !["depthScore","balanceScore","restDefenseScore"].every(k=>
+        finite(profile?.[k]) && profile[k]>=0 && profile[k]<=100)) return null;
+  const best = (positions, roles, predicate = () => true) => lineup.filter(p=>
+    positions.includes(p.position) && (!roles || roles.includes(p.roleId)) && predicate(p))
+    .sort((a,b)=>b.matchScore-a.matchScore || String(a.playerId).localeCompare(String(b.playerId)))[0];
+  const passer = best(["GK","CB"]);
+  const forward = best(["ST"],["linking_striker","target_striker"],
+    p=>Array.isArray(p.sourcedAerialSkills) && p.sourcedAerialSkills.includes("heading"));
+  const runner = best(["ST"],["channel_runner","advanced_forward"]);
+  const support = best(["DM","CM"],["balancing_six","holding_midfielder","box_to_box","pressing_midfielder","deep_playmaker","regista"]);
+  if (!passer || !forward || !runner || !support) return null;
+  const players = [passer,forward,runner,support];
+  const metricNames = ["depthScore","balanceScore"];
+  const metricValues = metricNames.map(k=>profile[k]);
+  // Extra timing demand, not empirical accuracy. Compare against the
+  // existing direct outlet rather than awarding a heading bonus.
+  const probability = buildUpProbability(players,metricValues,pressure,workload,0.02);
+  if (probability <= baselineProbability) return null;
+  return {players,metricNames,metricValues,probability,forward,runner,support,
+    baselineProbability};
 }
 
 export function resolveHighPressBuildUp(session, { rng = Math.random } = {}) {
@@ -232,13 +291,28 @@ export function resolveHighPressBuildUp(session, { rng = Math.random } = {}) {
     metricNames = meeting.metricNames;
     metricValues = meeting.metricValues;
   }
-  const probability = meeting?.probability ??
+  const baselineProbability = meeting?.probability ??
     buildUpProbability(players, metricValues, pressure, workload, coveredLane ? 0.2 : 0);
-  const actions = meeting ? [
+  const flick = route.name === "direct_outlet" ?
+    resolveDirectFlickChoice(session, pressure, workload, baselineProbability) : null;
+  if (flick) {
+    players = flick.players;
+    metricNames = flick.metricNames;
+    metricValues = flick.metricValues;
+  }
+  const probability = flick?.probability ?? baselineProbability;
+  const actions = flick ? [
+    "Ballfører vurderer direkte oppspill under press",
+    "Ballfører forsøker et løftet oppspill mot hodesterk spiss",
+    "Spissen forsøker å stusse ballen mot bakromsløperen",
+    "Bakromsløperen forsøker å kontrollere ballen med midtbanestøtte"
+  ] : meeting ? [
     "Keeper trekker til seg første pressledd",
     "Stopper forsøker oppspill på møtende spiss",
+    meeting.choice === "shield_and_recycle" ? "Spissen forsøker å skjerme ballen mens midtbanen tilbyr støtte" :
     meeting.choice === "turn_and_release" ? "Spissen forsøker å vende med ballen" :
       meeting.choice === "wide_layoff" ? "Spissen forsøker avlegg ut mot bred kant" : "Spissen forsøker avlegg til sentral støtte",
+    meeting.choice === "shield_and_recycle" ? "Spissen forsøker å spille tilbake til støtte og beholde ballen" :
     meeting.choice === "turn_and_release" ? "Spissen forsøker å frigjøre bakromsspissen" :
       "Mottakeren forsøker å spille laget forbi presset"
   ] : route.actions;
@@ -246,15 +320,17 @@ export function resolveHighPressBuildUp(session, { rng = Math.random } = {}) {
   // An invalid RNG must not create certainty or a phantom success.
   if (!finite(rawRoll)) return null;
   const succeeded = clamp(rawRoll, 0, 0.999999999) < probability;
-  const attacking = succeeded;
-  const failureStep = meeting?.choice === "turn_and_release" ? 2 :
+  const retaining = meeting?.choice === "shield_and_recycle";
+  const retained = succeeded && retaining;
+  const attacking = succeeded && !retaining;
+  const failureStep = flick || retaining || meeting?.choice === "turn_and_release" ? 2 :
     coveredLane ? route.name === "third_man" ? 2 : 1 : actions.length - 1;
   const steps = actions.map((action, i) => ({
     action,
     result: succeeded || i < failureStep ? "available" : "blocked"
   }));
-  const xgDeltaFor = succeeded ? route.name === "third_man" ? 0.12 : 0.09 : 0;
-  const xgDeltaAgainst = succeeded ? -0.02
+  const xgDeltaFor = attacking ? route.name === "third_man" ? 0.12 : 0.09 : 0;
+  const xgDeltaAgainst = retained ? 0 : succeeded ? -0.02
     : restDefense >= 66 ? 0.04 : restDefense < 50 ? 0.12 : 0.08;
 
   return {
@@ -262,14 +338,14 @@ export function resolveHighPressBuildUp(session, { rng = Math.random } = {}) {
     situation: "high_press_vs_build_up",
     planId: session?.activePlanSnapshot?.id || session?.selectedTacticId || session?.tacticSnapshot?.id,
     route: route.name,
-    status: succeeded ? "breakthrough" : "turnover",
-    side: attacking ? "for" : "against",
+    status: retained ? "retained" : succeeded ? "breakthrough" : "turnover",
+    side: retained ? null : attacking ? "for" : "against",
     probability: Math.round(probability * 1000) / 1000,
-    cause: succeeded ? meeting
+    cause: retained ? "Spissen skjermer ballen til støtte er tilgjengelig og spiller tilbake. Laget beholder ballen uten gjennombrudd." : succeeded ? flick ? "Spissen stusser oppspillet videre til bakromsløperen." : meeting
       ? meeting.choice === "turn_and_release" ? "Møtende spiss vender med ballen og frigjør bakromsspissen."
         : meeting.choice === "wide_layoff" ? "Møtende spiss legger av mot bredde; laget spiller seg forbi presset." : "Møtende spiss legger av til sentral støtte; laget spiller seg forbi presset."
       : route.success
-      : meeting ? meeting.choice === "turn_and_release"
+      : flick ? "Det direkte oppspillet med stuss lykkes ikke; ballen tapes." : meeting ? retaining ? "Spissen mister ballen under skjerming." : meeting.choice === "turn_and_release"
         ? "Oppspill og vendingsforsøk lykkes ikke mot presset; ballen tapes."
         : "Oppspill og valgt avlegg lykkes ikke mot presset; ballen tapes."
       : coveredLane
@@ -289,6 +365,13 @@ export function resolveHighPressBuildUp(session, { rng = Math.random } = {}) {
         matchScore: player.matchScore
       })),
       metricNames,
+      ...(flick ? {directFlick: {
+        version: 1, forwardId: flick.forward.playerId, runnerId: flick.runner.playerId,
+        supportId: flick.support.playerId, skill: "heading",
+        baselineProbability: Math.round(flick.baselineProbability*1000)/1000,
+        probability: Math.round(flick.probability*1000)/1000,
+        basis: "simulated_direct_plan_and_sourced_heading_not_observed"
+      }} : {}),
       ...(meeting ? {meetingForward: {
         version: meeting.version,
         choice: meeting.choice,
@@ -307,7 +390,7 @@ export function resolveHighPressBuildUp(session, { rng = Math.random } = {}) {
 // Connect at most one matching real chance to the causal chain; never add a
 // second chance or a separate scoring event.
 export function annotateHighPressBuildUpChances(chances, phase) {
-  if (!Array.isArray(chances) || !phase) return chances;
+  if (!Array.isArray(chances) || !phase || phase.status === "retained" || !phase.side) return chances;
   // A recovered or contained transition did NOT create a counterattack
   // chance. Record it on the period only, never mislabel another shot.
   const transition = phase.transition;

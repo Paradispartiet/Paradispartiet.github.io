@@ -151,6 +151,18 @@ export function sourcedCreativeSkillsForPlayer(player) {
     ["dribbling", "vision"].includes(skill) && provenance[skill] === "belagt"))].sort();
 }
 
+// Only a documented heading claim permits the aerial flick-on option.
+export function sourcedAerialSkillsForPlayer(player) {
+  const strengths = Array.isArray(player?.strengths) ? player.strengths : [];
+  return strengths.includes("heading") && player?.attributes?.provenance?.heading === "belagt" ? ["heading"] : [];
+}
+
+// A role alone is not proof of the player's ability to shield the ball.
+export function sourcedHoldUpSkillsForPlayer(player) {
+  const strengths = Array.isArray(player?.strengths) ? player.strengths : [];
+  return strengths.includes("hold_up_play") && player?.attributes?.provenance?.hold_up_play === "belagt" ? ["hold_up_play"] : [];
+}
+
 export function createLineupSnapshot(teamFit, { freshnessByPlayerId = {} } = {}) {
   const assignments = Array.isArray(teamFit?.assignments) ? teamFit.assignments : [];
   return assignments
@@ -167,6 +179,8 @@ export function createLineupSnapshot(teamFit, { freshnessByPlayerId = {} } = {})
       sourcedRecoverySkills: sourcedRecoverySkillsForPlayer(assignment.player),
       sourcedDefensiveReactionSkills: sourcedDefensiveReactionSkillsForPlayer(assignment.player),
       sourcedCreativeSkills: sourcedCreativeSkillsForPlayer(assignment.player),
+      sourcedAerialSkills: sourcedAerialSkillsForPlayer(assignment.player),
+      sourcedHoldUpSkills: sourcedHoldUpSkillsForPlayer(assignment.player),
       // Fra hvilket minutt spilleren har vært på banen. Startellever: 0.
       onFrom: 0,
       // Friskheten han STARTET kampen med. En som allerede var sliten før
