@@ -829,6 +829,34 @@ export function annotateOpponentCreativeAttackChances(chances,phase){
       label:"Individuelt gjennombrudd imot",basis:"simulated_anonymous_creativity",keyAction:phase.steps[1].action}}:c);
 }
 
+// Marking reallocates responsibility for loose-ball recovery, not aerial skill.
+// The first duel and the existing creative alternative stay unchanged.
+function resolveSecondBallMarking(session,backs,screen,baseWon,baseLost){
+  const system=session.markingSystem;
+  if(session.causalSecondBallMarkingVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||
+    backs.length!==2||screen.length!==2||
+    !screen.some(p=>p.position==="DM"&&p.roleId==="balancing_six")||
+    new Set([...backs,...screen].map(p=>p.playerId)).size!==4||
+    [...backs,...screen].some(p=>p.matchScore<55))return null;
+  const mean=ps=>ps.reduce((sum,p)=>sum+p.matchScore,0)/ps.length;
+  const clamp=v=>Math.max(.12,Math.min(.82,v));
+  // Provisional mismatch costs: shared zone recovery versus two midfielders
+  // left responsible for loose-ball space while the CBs track opponents.
+  const zoneCost=Math.min(.06,(mean(screen)-Math.min(...screen.map(p=>p.matchScore)))*.0015);
+  const manCost=Math.min(.06,Math.max(0,mean([...backs,...screen])-mean(screen))*.003);
+  const markers=backs.filter(p=>Array.isArray(p.sourcedDefensiveReactionSkills)&&p.sourcedDefensiveReactionSkills.includes("marking"));
+  const make=(choice,cost,ids)=>({choice,cost,afterWon:clamp(baseWon+cost),afterLost:clamp(baseLost+cost),recoveryIds:ids});
+  const zonal=make("shared_second_ball_zones",zoneCost,screen.map(p=>p.playerId));
+  const man=markers.length===2?make("track_targets_screen_recovery",manCost,screen.map(p=>p.playerId)):null;
+  if(system==="man_oriented"&&!man)return null;
+  const selected=system==="zonal"?zonal:system==="man_oriented"?man:
+    man&&man.cost<zonal.cost?man:zonal;
+  return {system,...selected,baselineAfterWon:baseWon,baselineAfterLost:baseLost,
+    sourceBackedMarkerIds:markers.map(p=>p.playerId),
+    alternatives:{zonal,man_oriented:man},basis:"authored_loose_ball_responsibility_not_observed"};
+}
+
 export function resolveOpponentDirectSecondBall(session,{rng=Math.random}={}){
   if(session?.causalOpponentDirectSecondBallVersion!==1 ||
       session.opponent?.tacticalBehaviour?.attackingRunPattern!=="direct_duel_second_ball" ||
@@ -847,7 +875,9 @@ export function resolveOpponentDirectSecondBall(session,{rng=Math.random}={}){
   // Positional match fit is a proxy, not a measured aerial-duel attribute.
   const first=clamp(0.54-(avg(backs)-65)*0.004-(floor(backs)-65)*0.001-(balanceScore-65)*0.002);
   const cover=(avg(screen)-65)*0.003+(floor(screen)-65)*0.001+(restDefenseScore-65)*0.004;
-  const afterWon=clamp(0.62-cover),afterLost=clamp(0.38-cover);
+  const baseWon=clamp(0.62-cover),baseLost=clamp(0.38-cover);
+  const marking=resolveSecondBallMarking(session,backs,screen,baseWon,baseLost);
+  const afterWon=marking?.afterWon??baseWon,afterLost=marking?.afterLost??baseLost;
   const draw=rng();
   if(!finite(draw))return null;
   const rawRoll=Math.max(0,Math.min(0.999999999,draw));
@@ -877,7 +907,8 @@ export function resolveOpponentDirectSecondBall(session,{rng=Math.random}={}){
   return {version:6,situation:"opponent_direct_second_ball",planId:plan.id,
     route:"direct_duel_second_ball",status,side:secondWon?"against":null,
     probability:rounded(first*afterWon+(1-first)*afterLost),xgDeltaFor:0,
-    xgDeltaAgainst:secondWon?(firstWon?0.07:0.04):-0.03,cause,
+    xgDeltaAgainst:secondWon?(firstWon?0.07:0.04):-0.03,
+    cause:(marking?(marking.choice==="track_targets_screen_recovery"?"Stopperne har løperansvar; midtbanen sikrer nedfallet. ":"Midtbanen fordeler andreballrommet i soner. "):"")+cause,
     steps:actions.map((action,index)=>({action,order:index+1,result:index===0?"simulated_available":
       index===1?(firstWon?"simulated_available":"countered"):
       index===2?(secondWon?"simulated_available":"countered"):
@@ -891,7 +922,7 @@ export function resolveOpponentDirectSecondBall(session,{rng=Math.random}={}){
       firstDuelProbability:rounded(first),secondBallAfterWonDuelProbability:rounded(afterWon),
       secondBallAfterLostDuelProbability:rounded(afterLost),firstDuelWonByOpponent:firstWon,
       secondBallWonByOpponent:secondWon,duelCover:backs.map(p=>p.playerId),
-      secondBallCover:screen.map(p=>p.playerId),
+      secondBallCover:screen.map(p=>p.playerId),...(marking?{secondBallMarking:marking}:{}),
       supportingPlayers:[...backs,...screen].map(({playerId,position,roleId,matchScore})=>({playerId,position,roleId,matchScore})),
       ...(creativeEnabled?{creativeAlternativeWeight:creativeWeight,selectedPattern:"direct_duel_second_ball"}:{}),
       eventCount:1,randomDraws:1}};
@@ -1124,6 +1155,37 @@ export function annotateOpponentShortCombinationChances(chances,phase){
 // gameplay interpretation of documented roles, not a historical fixed move.
 // One draw, no named opponent XI or extra shot. Distinct defending players
 // contest creation, depth and the late arrival.
+// Keep the creative opening and pass-release gates unchanged. Marking only
+// trades depth protection against the separate late runner's room.
+function resolveThreeSpaceMarking(session,backs,first,cover,wideUnit,baseDepth,baseLate,displacement,dribbleEnabled){
+  const system=session.markingSystem;
+  if(session.causalThreeSpaceMarkingVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||
+    backs.length!==2||wideUnit.length!==4||
+    !["balancing_six","holding_midfielder"].includes(cover.roleId)||
+    new Set([...backs,first,cover,...wideUnit].map(p=>p.playerId)).size!==8||
+    [...backs,first,cover,...wideUnit].some(p=>p.matchScore<55))return null;
+  const clamp=v=>Math.max(.12,Math.min(.82,v));
+  const markers=backs.filter(p=>Array.isArray(p.sourcedDefensiveReactionSkills)&&p.sourcedDefensiveReactionSkills.includes("marking"));
+  const weakest=Math.min(...backs.map(p=>p.matchScore));
+  const make=(choice,depth,late)=>{
+    const displacedLate=dribbleEnabled?clamp(late+.12):late;
+    return {choice,depth,late,displacedLate,risk:depth+(1-depth)*((1-displacement)*late+displacement*displacedLate)};
+  };
+  // Provisional policy: tracking reduces the first run's modeled window,
+  // but a separate midfielder must then contain the late arrival.
+  const zonal=make("hold_depth_and_late_zone",baseDepth,baseLate);
+  const man=markers.length===2?make("track_depth_runner_screen_late",
+    clamp(baseDepth-Math.min(.06,.02+Math.max(0,weakest-65)*.0015)),
+    clamp(baseLate+Math.min(.06,.012+Math.max(0,80-cover.matchScore)*.002))):null;
+  if(system==="man_oriented"&&!man)return null;
+  const selected=system==="zonal"?zonal:system==="man_oriented"?man:
+    man&&man.risk<zonal.risk?man:zonal;
+  return {system,...selected,alternatives:{zonal,man_oriented:man},
+    sourceBackedMarkerIds:markers.map(p=>p.playerId),lateCoverId:cover.playerId,
+    opponentPlayerId:null,basis:"authored_depth_late_run_tradeoff_not_tracking"};
+}
+
 export function resolveOpponentThreeSpaceCombination(session,{rng=Math.random}={}){
   if(session?.causalOpponentThreeSpaceVersion!==1||
       session.opponent?.tacticalBehaviour?.attackingRunPattern!=="three_space_combination"||
@@ -1153,8 +1215,8 @@ export function resolveOpponentThreeSpaceCombination(session,{rng=Math.random}={
   // The strongest available opening is the gate, never the sum of two
   // threats. A tied evaluation does not fabricate a specific opening.
   const create=Math.max(sideGate,middleGate);
-  const depth=clamp(0.52-(avg(backs)-65)*0.005+BREAKTHROUGH_LINE_EXPOSURE[line]-(restDefenseScore-65)*0.002);
-  const late=clamp(0.48-(cover.matchScore-65)*0.006-(restDefenseScore-65)*0.004-(dedicated?0.07:0));
+  const baseDepth=clamp(0.52-(avg(backs)-65)*0.005+BREAKTHROUGH_LINE_EXPOSURE[line]-(restDefenseScore-65)*0.002);
+  const baseLate=clamp(0.48-(cover.matchScore-65)*0.006-(restDefenseScore-65)*0.004-(dedicated?0.07:0));
   const draw=rng();if(!finite(draw))return null;
   const roll=Math.max(0,Math.min(0.999999999,draw));
   const opened=roll<create;
@@ -1167,7 +1229,9 @@ export function resolveOpponentThreeSpaceCombination(session,{rng=Math.random}={
   const displacement=dribbleEnabled?clamp(0.50-(cover.matchScore-65)*0.005-
     (balanceScore-65)*0.003-(dedicated?0.15:0)):0;
   const pulled=dribbleEnabled&&opened&&roll<create*displacement;
-  const displacedLate=dribbleEnabled?clamp(late+0.12):late;
+  const marking=resolveThreeSpaceMarking(session,backs,first,cover,[...left,...right,...lw,...rw],baseDepth,baseLate,displacement,dribbleEnabled);
+  const depth=marking?.depth??baseDepth,late=marking?.late??baseLate;
+  const displacedLate=marking?.displacedLate??(dribbleEnabled?clamp(late+0.12):late);
   // Rescale only after the first gate. Conditional depth is unchanged;
   // only the late-run window expands if central cover leaves its zone.
   const localRoll=opened?(pulled?roll/(create*displacement):
@@ -1201,11 +1265,11 @@ export function resolveOpponentThreeSpaceCombination(session,{rng=Math.random}={
   return {version:6,situation:"opponent_three_space_combination",planId:plan.id,route:"three_space_combination",status,
     side:success?"against":null,probability:round(totalProbability),xgDeltaFor:0,
     xgDeltaAgainst:depthWon?0.07:lateWon?0.05:released?-0.02:-0.03,
-    cause:depthWon?(pairingEnabled?"Støttespissen finner gjennomspillet til spissmakkerens timede bakromsløp.":"Kreativ mottaker åpner et pasningsvindu og et timet løp truer bakrommet."):
+    cause:(marking?(marking.choice==="track_depth_runner_screen_late"?"Stopperne følger bakromsløpet; sekseren sikrer det sene løpet. ":"Stopperne holder dybden og sekseren beskytter mellomrommet. "):"")+(depthWon?(pairingEnabled?"Støttespissen finner gjennomspillet til spissmakkerens timede bakromsløp.":"Kreativ mottaker åpner et pasningsvindu og et timet løp truer bakrommet."):
       lateWon?(pulled?"Driblingen trekker sikringen ut, og et sent midtbaneløp utnytter rommet som åpnes.":"Stopperne stenger første bakromsløp, men et sent midtbaneløp utnytter rommet foran dem."):
       released?"Stopperne stenger bakrommet og en separat midtbanespiller følger det sene løpet.":
       opened?"Støttespissen mottar ballen, men fornyet press avverger gjennomspillet.":
-      "Kant- og sentraldekningen stenger det første kreative mottaket.",
+      "Kant- og sentraldekningen stenger det første kreative mottaket."),
     steps:actions.map((action,i)=>({action,order:i+1,result:results[i]})),
     counterplay:{status:success?"not_triggered":"simulated_counter",
       counter:"Behold tre adskilte sikringsoppgaver",
@@ -1215,6 +1279,7 @@ export function resolveOpponentThreeSpaceCombination(session,{rng=Math.random}={
       opponentPattern:"three_space_combination",opponentPlayerId:null,sourceSpace,targetFlank:flank,
       sideOpeningProbability:round(sideGate),betweenLinesOpeningProbability:round(middleGate),creationProbability:round(create),
       conditionalDepthProbability:round(depth),conditionalLateRunnerProbability:round(late),
+      ...(marking?{threeSpaceMarking:marking}:{}),
       ...(dribbleEnabled?{wideCreationPattern:"dribble_draw_cover",conditionalDisplacementProbability:round(displacement),
         conditionalLateRunnerIfDisplaced:round(displacedLate),centralCoverDisplaced:pulled,
         displacedCoverId:pulled?cover.playerId:null}:{}),
@@ -1295,6 +1360,35 @@ export function annotateOpponentSelectiveTransitionChances(chances,phase){
 // Helstrup 2023: high wingbacks pin the outside defenders while a false
 // nine and other receivers occupy between-lines space. One simulated
 // attack, not observed tracking, opponent players or a measured sequence.
+// False nine: following into midfield can close the receiving space but
+// exposes depth. Compare the same entry/depth gates, not extra events.
+function resolveWingbackPinMarking(session,backs,mids,wideUnit,central,wide,depth){
+  const system=session.markingSystem;
+  if(session.causalWingbackPinMarkingVersion!==1||
+    !["zonal","man_oriented","hybrid"].includes(system)||
+    backs.length!==2||mids.length!==2||wideUnit.length!==4||
+    !mids.some(p=>p.position==="DM"&&["balancing_six","holding_midfielder"].includes(p.roleId))||
+    new Set([...backs,...mids,...wideUnit].map(p=>p.playerId)).size!==8||
+    [...backs,...mids,...wideUnit].some(p=>p.matchScore<55))return null;
+  const clamp=v=>Math.max(.12,Math.min(.82,v));
+  const markers=backs.filter(p=>Array.isArray(p.sourcedDefensiveReactionSkills)&&p.sourcedDefensiveReactionSkills.includes("marking"));
+  // Explicit provisional trade-off, not observed spatial data. With two
+  // documented markers either CB may take responsibility; the weakest
+  // remaining CB fit bounds the exposure. No target identity is inferred.
+  const weakest=Math.min(...backs.map(p=>p.matchScore));
+  const make=(choice,c,d)=>({choice,central:c,depth:d,entry:Math.max(c,wide),risk:Math.max(c,wide)*d});
+  const zonal=make("screen_and_hold_depth",central,depth);
+  const man=markers.length===2?make("follow_receiver_cover_depth",
+    clamp(central-Math.min(.06,.03+Math.max(0,weakest-65)*.001)),
+    clamp(depth+Math.min(.06,.012+Math.max(0,75-weakest)*.002))):null;
+  if(system==="man_oriented"&&!man)return null;
+  const selected=system==="zonal"?zonal:system==="man_oriented"?man:
+    man&&man.risk<zonal.risk?man:zonal;
+  return {system,...selected,alternatives:{zonal,man_oriented:man},
+    sourceBackedMarkerIds:markers.map(p=>p.playerId),screenIds:mids.map(p=>p.playerId),
+    opponentPlayerId:null,basis:"authored_receiving_space_depth_tradeoff_not_tracking"};
+}
+
 export function resolveOpponentWingbackPin(session,{rng=Math.random}={}){
   if(session?.causalOpponentWingbackPinVersion!==1||
     session.opponent?.tacticalBehaviour?.attackingRunPattern!=="wingback_pin_false_nine"||
@@ -1320,13 +1414,15 @@ export function resolveOpponentWingbackPin(session,{rng=Math.random}={}){
   const pinPressure=clamp(0.55-(wideFit-65)*0.005-(balanceScore-65)*0.002);
   const dedicated=mids.some(p=>["balancing_six","holding_midfielder"].includes(p.roleId));
   const centralBase=clamp(0.54-(avg(mids)-65)*0.005-(balanceScore-65)*0.003-(dedicated?0.06:0));
-  const central=clamp(centralBase+Math.max(0,pinPressure-0.40)*0.30);
+  const baseCentral=clamp(centralBase+Math.max(0,pinPressure-0.40)*0.30);
   const wide=clamp(0.52-(wideFit-65)*0.005-(balanceScore-65)*0.002);
+  const baseDepth=clamp(0.51-(avg(backs)-65)*0.005-(restDefenseScore-65)*0.003+
+    BREAKTHROUGH_LINE_EXPOSURE[line]);
+  const marking=resolveWingbackPinMarking(session,backs,mids,[...left,...right,...lw,...rw],baseCentral,wide,baseDepth);
+  const central=marking?.central??baseCentral,depth=marking?.depth??baseDepth;
   const route=central>wide+0.02?"between_lines":wide>central+0.02?"wide":null;
   const flank=route==="wide"?(leftFit+2<rightFit?"left":rightFit+2<leftFit?"right":null):null;
   const entry=Math.max(central,wide);
-  const depth=clamp(0.51-(avg(backs)-65)*0.005-(restDefenseScore-65)*0.003+
-    BREAKTHROUGH_LINE_EXPOSURE[line]);
   const draw=rng();if(!finite(draw))return null;
   const roll=Math.max(0,Math.min(0.999999999,draw));
   const entered=roll<entry,success=entered&&roll<entry*depth;
@@ -1340,9 +1436,9 @@ export function resolveOpponentWingbackPin(session,{rng=Math.random}={}){
     !entered?"not_reached":"simulated_available",!entered?"not_reached":success?"simulated_available":"countered"];
   return {version:6,situation:"opponent_wingback_pin",planId:plan.id,route:"wingback_pin_false_nine",status,
     side:success?"against":null,probability:round(entry*depth),xgDeltaFor:0,xgDeltaAgainst:success?0.07:entered?-0.02:-0.03,
-    cause:success?"Bredde og bevegelser mellom leddene åpner et mottak; neste løp truer bakrommet.":
+    cause:(marking?(marking.choice==="follow_receiver_cover_depth"?"Løperansvar kan stenge mottaket, men krever ekstra dybdesikring. ":"Midtbanen skjermer mellomrommet mens stopperne holder dybden. "):"")+(success?"Bredde og bevegelser mellom leddene åpner et mottak; neste løp truer bakrommet.":
       entered?"Motstanderen finner mottaket, men stopperne bevarer dybden og avverger gjennomspillet.":
-      "Kantstøtte og sentral skjerming nekter motstanderen et fremoverrettet mottak.",
+      "Kantstøtte og sentral skjerming nekter motstanderen et fremoverrettet mottak."),
     steps:actions.map((action,i)=>({action,order:i+1,result:results[i]})),
     counterplay:{status:success?"not_triggered":"simulated_counter",counter:"Fordel bredde, mellomrom og dybde",
       nextManagerResponse:"La kantstøtten hjelpe backen, skjerm møtende spiss med midtbanen og behold stoppernes dybde.",automaticallyExecuted:false},
@@ -1350,6 +1446,7 @@ export function resolveOpponentWingbackPin(session,{rng=Math.random}={}){
       opponentPlayerId:null,sourceSpace:route,targetFlank:flank,pinPressure:round(pinPressure),
       centralEntryWithoutPin:round(centralBase),centralEntryProbability:round(central),wideEntryProbability:round(wide),
       entryProbability:round(entry),conditionalDepthProbability:round(depth),dedicatedCover:dedicated,
+      ...(marking?{wingbackPinMarking:marking}:{}),
       wideCover:[...left,...right,...lw,...rw].map(p=>p.playerId),centralCover:mids.map(p=>p.playerId),
       depthCover:backs.map(p=>p.playerId),supportingPlayers:[...left,...right,...lw,...rw,...mids,...backs]
         .map(({playerId,position,roleId,matchScore})=>({playerId,position,roleId,matchScore})),eventCount:1,randomDraws:1}};
