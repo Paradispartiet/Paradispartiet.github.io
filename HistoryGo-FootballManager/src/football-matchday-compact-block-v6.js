@@ -228,18 +228,45 @@ export function resolveDecoyThirdMan(session,routeName,planId){
     p.matchFitKnown===true&&finite(p.matchScore)&&p.matchScore>=0&&p.matchScore<=100&&
     positions.includes(p.position)&&roles.includes(p.roleId));
   const passer=actor(cue.passerId,["DM","CM"],["balancing_six","holding_midfielder","deep_playmaker","regista","box_to_box","pressing_midfielder"]);
-  const decoy=actor(cue.decoyId,["ST"],["linking_striker","false_nine"]);
+  // Stretch–meet: separate depth runner and receiving player.
+  const stretch=cue.movement==="stretch_meet";
+  const sweep=cue.movement==="sweep_space";
+  if(cue.movement!=null&&!stretch&&!sweep)return null;
+  const decoy=actor(cue.decoyId,["ST"],stretch?["channel_runner","advanced_forward"]:["linking_striker","false_nine"]);
   const runner=actor(cue.runnerId,["AM","CM"],["classic_ten","free_creator","box_to_box","pressing_midfielder"]);
   if(!passer||!decoy||!runner||new Set([passer.playerId,decoy.playerId,runner.playerId]).size!==3)return null;
   const duties=resolveActivePhaseResponsibilities(session)?.phases.in_possession;
   if(session.phaseResponsibilityPlan&&(!duties||duties.forward_outlet.playerId!==runner.playerId||
     [duties.depth_cover.playerId,duties.screen.playerId].includes(runner.playerId)))return null;
-  const laneOpened=cue.markerResponse==="follows"&&cue.remainingLane==="open";
+  let movement=null;
+  if(stretch){
+    const {stretchStartSeconds,meetStartSeconds,receiptSeconds,coverArrivalSeconds}=cue;
+    if(![stretchStartSeconds,meetStartSeconds,receiptSeconds,coverArrivalSeconds].every(v=>finite(v)&&v>=0&&v<=20)||
+      receiptSeconds===0)return null;
+    const coordinated=stretchStartSeconds<=meetStartSeconds&&meetStartSeconds<receiptSeconds;
+    const beforeCover=receiptSeconds<coverArrivalSeconds;
+    movement={kind:"stretch_meet",stretchStartSeconds,meetStartSeconds,receiptSeconds,coverArrivalSeconds,coordinated,beforeCover};
+  }
+  if(sweep){
+    // A vacated central pocket is not necessarily usable: the marker must
+    // leave it, the replacement must arrive afterwards, and cover can return.
+    const {vacatedZone,decoyDestination,exitSeconds,markerExitSeconds,entrySeconds,receiptSeconds,coverArrivalSeconds}=cue;
+    if(vacatedZone!=="central_pocket"||!["left_halfspace","right_halfspace"].includes(decoyDestination)||
+      ![exitSeconds,entrySeconds,receiptSeconds,coverArrivalSeconds].every(v=>finite(v)&&v>=0&&v<=20)||
+      receiptSeconds===0||
+      (cue.markerResponse==="follows"?(!finite(markerExitSeconds)||markerExitSeconds<exitSeconds||markerExitSeconds>20):markerExitSeconds!==null))return null;
+    const cleared=cue.markerResponse==="follows"&&markerExitSeconds<coverArrivalSeconds&&cue.remainingLane==="open";
+    const coordinated=cleared&&entrySeconds>=markerExitSeconds&&entrySeconds<=receiptSeconds;
+    const beforeCover=receiptSeconds<coverArrivalSeconds;
+    movement={kind:"sweep_space",vacatedZone,decoyDestination,exitSeconds,markerExitSeconds,entrySeconds,
+      receiptSeconds,coverArrivalSeconds,cleared,coordinated,beforeCover};
+  }
+  const laneOpened=cue.markerResponse==="follows"&&cue.remainingLane==="open"&&(!movement||movement.coordinated&&movement.beforeCover);
   return {players:[passer,decoy,runner],evidence:{
     basis:"authored_marker_response_not_observed",period:cue.period,
     passerId:passer.playerId,decoyId:decoy.playerId,runnerId:runner.playerId,
     opponentMarkerId:null,markerResponse:cue.markerResponse,remainingLane:cue.remainingLane,
-    laneOpened,coverPenalty:laneOpened?0:0.18,eventCount:1,extraRandomDraws:0}};
+    ...(movement?{movement}:{}),laneOpened,coverPenalty:laneOpened?0:0.18,eventCount:1,extraRandomDraws:0}};
 }
 
 // Local numerical balance is an authored situation, not inferred from
@@ -278,6 +305,55 @@ export function resolveLocalWideOverload(session,planId,responsibility){
     remainingLane:cue.remainingLane,coverPenalty,eventCount:1,extraRandomDraws:0};
 }
 
+// Period-level response to a simulated central attack being stopped.
+// Select a coherent width unit; do not infer tracking, free space or possession.
+export function resolveWidthRestoration(session,routeName,planId,responsibility){
+  if(session?.causalWidthRestorationVersion!==1||routeName!=="wide_isolation"||
+    session.opponent?.tacticalBehaviour?.ownLocalWideOverload!=null)return null;
+  const timeline=session.timeline,last=Array.isArray(timeline)?timeline.at(-1):null;
+  const prior=last?.tacticalPhase;
+  if(!last||last.segment!==timeline.length-1||prior?.situation!=="compact_block_vs_attack"||
+    prior.route!=="wall_pass"||prior.status!=="repelled"||prior.side!==null||
+    !["target_man_focus","central_possession_4231"].includes(prior.planId)||
+    prior.planId===planId||prior.evidence?.cover!=="collective"||
+    prior.evidence?.counterKey!=="centralCover"||
+    !Array.isArray(prior.steps)||prior.steps.length!==4||!prior.steps.some(s=>s.result==="blocked"))return null;
+  const previous=prior.evidence.support;
+  if(!Array.isArray(previous)||previous.length!==3||
+    previous.some((p,i)=>typeof p?.playerId!=="string"||!p.playerId||
+      !ROUTES.wall_pass.groups[i].includes(p.position)||!finite(p.matchScore)||p.matchScore<0||p.matchScore>100)||
+    new Set(previous.map(p=>p.playerId)).size!==3)return null;
+  const lineup=session.lineupSnapshot;
+  if(!Array.isArray(lineup)||lineup.length!==11||lineup.some(p=>typeof p?.playerId!=="string"||!p.playerId)||
+    new Set(lineup.map(p=>p.playerId)).size!==11)return null;
+  // Explicit phase duties take precedence. Never override an invalid or
+  // incompatible assignment, or spend its reserved depth/screen players.
+  if(session.phaseResponsibilityPlan&&responsibility?.status!=="available")return null;
+  const group=positions=>lineup.filter(p=>p.matchFitKnown===true&&finite(p.matchScore)&&p.matchScore>=0&&p.matchScore<=100&&
+    typeof p.roleId==="string"&&p.roleId&&positions.includes(p.position))
+    .sort((a,b)=>b.matchScore-a.matchScore||a.playerId.localeCompare(b.playerId));
+  let chosen;
+  if(responsibility?.status==="available"){
+    chosen={flank:responsibility.flank,players:responsibility.players};
+  }else{
+    const pivot=group(["DM","CM"])[0];
+    if(!pivot)return null;
+    const candidates=[["left",["LW","LM"],"LB"],["right",["RW","RM"],"RB"]].map(([flank,positions,backPosition])=>{
+      const wing=group(positions)[0],back=group([backPosition])[0];
+      return wing&&back?{flank,players:[pivot,wing,back]}:null;
+    }).filter(Boolean);
+    const score=c=>c.players.reduce((sum,p)=>sum+p.matchScore,0);
+    candidates.sort((a,b)=>score(b)-score(a)||Math.min(...b.players.map(p=>p.matchScore))-Math.min(...a.players.map(p=>p.matchScore))||a.flank.localeCompare(b.flank));
+    chosen=candidates[0];
+  }
+  if(!chosen)return null;
+  return {players:chosen.players,evidence:{basis:"simulated_period_response_not_tracking",sourceSegment:last.segment,
+    sourcePlanId:prior.planId,sourceRoute:prior.route,sourceStatus:prior.status,
+    planId,flank:chosen.flank,pivotId:chosen.players[0].playerId,
+    outletId:chosen.players[1].playerId,overlapId:chosen.players[2].playerId,
+    selection:responsibility?.status==="available"?"manager_phase_duties":"compatible_same_flank_fit",
+    physicalSpaceKnown:false,extraRandomDraws:0}};
+}
 export function resolveCompactBlockAttack(session, { rng = Math.random } = {}) {
   if (!session || session.causalCompactBlockVersion !== 1) return null;
   const id = session.activePlanSnapshot?.id ||
@@ -308,7 +384,8 @@ export function resolveCompactBlockAttack(session, { rng = Math.random } = {}) {
   if(responsibility?.status==="unavailable")return null;
   const decoy=resolveDecoyThirdMan(session,routeName,id);
   const overload=resolveLocalWideOverload(session,id,responsibility);
-  const players = decoy?.players || responsibility?.players || roleChain(Array.isArray(session.lineupSnapshot)
+  const restoration=resolveWidthRestoration(session,routeName,id,responsibility);
+  const players = decoy?.players || restoration?.players || responsibility?.players || roleChain(Array.isArray(session.lineupSnapshot)
     ? session.lineupSnapshot : [], route.groups);
   if (!values.every(finite) || !finite(restDefense) || !finite(threat) || !players) return null;
 
@@ -337,10 +414,22 @@ export function resolveCompactBlockAttack(session, { rng = Math.random } = {}) {
         threat >= 70 ? 0.09 : 0.03;
   const side = success ? "for" : counterRisk > 0 ? "against" : null;
   const failureIndex = collectiveCover && !decoy?.evidence.laneOpened ? 2 : 3;
-  const actions=decoy?["Midtbanen forsøker oppspill på møtende spiss",
+  const stretch=decoy?.evidence.movement?.kind==="stretch_meet";
+  const sweep=decoy?.evidence.movement?.kind==="sweep_space";
+  const actions=sweep?["Spissen forsøker å forlate det sentrale mellomrommet mot en halvkorridor",
+    "Markørens respons og gjenværende dekning avgjør om rommet frigjøres",
+    "En annen spiller forsøker å ankomme etter at rommet er frigjort",
+    "Midtbanen forsøker å spille inn før ny dekning kommer"]:stretch?["Spissen forsøker å strekke forsvarsleddet med et dybdeløp",
+    "En annen spiller møter i mellomrommet",
+    decoy.evidence.laneOpened?"Scenarioets tidsvindu og gjenværende dekning tillater mottak":"Timing eller gjenværende dekning begrenser mottaket",
+    "Midtbanen forsøker å finne den møtende spilleren"]:decoy?["Midtbanen forsøker oppspill på møtende spiss",
     "Spissen møter for å trekke markøren ut av rommet",
     decoy.evidence.laneOpened?"Markøren følger i scenarioet; tredjemannsrommet åpnes":"Scenarioets gjenværende dekning beskytter tredjemannsrommet",
-    "Tredjemann forsøker å utnytte pasningsvinduet"]:route.actions;
+    "Tredjemann forsøker å utnytte pasningsvinduet"]:restoration?[
+    "Et tidligere sentralt angrep ble avverget; breddeplanen velger en ny angrepskjede",
+    "Kantspilleren tilbyr bredde på valgt side",
+    "Backen på samme side tilbyr støtte",
+    "Laget forsøker å bryte blokken via bredden"]:route.actions;
   return {
     version: 6,
     situation: "compact_block_vs_attack",
@@ -349,8 +438,8 @@ export function resolveCompactBlockAttack(session, { rng = Math.random } = {}) {
     status: success ? "breakthrough" : "repelled",
     side,
     probability: round3(probability),
-    cause: overload ? (overload.balanceRestored?"Forsvaret gjenoppretter lokal tallbalanse i scenarioet. ":overload.numericalState==="overload"?"Angrepet har lokalt overtall i scenarioet. ":"Forsvaret har minst like mange spillere lokalt. ")+(success?"Angrepet lykkes.":"Angrepet stoppes.") : decoy? (success? (decoy.evidence.laneOpened?"Møtende spiss trekker markøren ut i scenarioet; tredjemann utnytter åpningen.":"Tredjemann lykkes til tross for gjenværende dekning."):
-      decoy.evidence.laneOpened?"Rommet åpnes i scenarioet, men angrepskjeden lykkes ikke.":"Gjenværende dekning avverger tredjemannsangrepet.") : success ? route.success :
+    cause: overload ? (overload.balanceRestored?"Forsvaret gjenoppretter lokal tallbalanse i scenarioet. ":overload.numericalState==="overload"?"Angrepet har lokalt overtall i scenarioet. ":"Forsvaret har minst like mange spillere lokalt. ")+(success?"Angrepet lykkes.":"Angrepet stoppes.") : sweep?(decoy.evidence.laneOpened?(success?"Spissen trekker markøren bort i scenarioet; en annen spiller utnytter det frigjorte rommet.":"Rommet frigjøres, men pasningskjeden lykkes ikke."):(success?"Angrepet lykkes til tross for begrenset rom eller timing.":"Rommet frigjøres ikke tidsnok, eller ny dekning hindrer mottaket.")):stretch?(decoy.evidence.laneOpened?(success?"Dybdeløpet strekker forsvarsleddet i scenarioet; møtende spiller utnytter mellomrommet.":"Mellomrommet åpnes, men pasningskjeden lykkes ikke."):(success?"Angrepet lykkes til tross for begrenset mellomrom.":"Timing eller dekning avverger mottaket i mellomrommet.")):decoy? (success? (decoy.evidence.laneOpened?"Møtende spiss trekker markøren ut i scenarioet; tredjemann utnytter åpningen.":"Tredjemann lykkes til tross for gjenværende dekning."):
+      decoy.evidence.laneOpened?"Rommet åpnes i scenarioet, men angrepskjeden lykkes ikke.":"Gjenværende dekning avverger tredjemannsangrepet.") : restoration?(success?"Den valgte breddekombinasjonen bryter blokken etter forrige sentrale angrep.":"Breddekombinasjonen forsøkes etter det avvergede sentrale angrepet, men stoppes.") : success ? route.success :
       collectiveCover
         ? "Kollektiv dekning stenger neste løp eller mottaker i angrepskjeden."
         : "Angrepskjeden mister fremdrift mot en kompakt og lav blokk.",
@@ -363,6 +452,7 @@ export function resolveCompactBlockAttack(session, { rng = Math.random } = {}) {
       ...(responsibility?{phaseResponsibility:responsibility}:{}),
       ...(decoy?{decoyThirdMan:decoy.evidence}:{}),
       ...(overload?{localWideOverload:overload}:{}),
+      ...(restoration?{widthRestoration:restoration.evidence}:{}),
       defensiveCompactness: block.compactness, highLine: block.line,
       transitionThreat: threat, restDefenseScore: restDefense,
       cover: cover || "unknown", counterKey: route.counterKey,
