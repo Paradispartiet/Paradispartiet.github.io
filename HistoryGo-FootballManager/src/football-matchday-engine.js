@@ -25,7 +25,9 @@ import {
   readGameState
 } from "./football-match-plan.js";
 import { buildTacticalKnowledgeFeedback } from "./football-tactical-knowledge.js";
-import { resolveTacticalPossession, summarizeTacticalPossessions } from "./football-matchday-tactical-possession.js";
+import { resolveTacticalPossession, summarizeTacticalPossessions, resolveTacticalSpace } from "./football-matchday-tactical-possession.js";
+import { resolvePeriodSpaceRegister } from "./football-matchday-space-register.js";
+import { resolvePeriodSpaceEvaluation } from "./football-matchday-space-evaluation.js";
 
 // HG Football Manager — Matchday Engine (v1)
 //
@@ -1948,6 +1950,8 @@ export function createMatchdaySession({ teamFit, formation, tactic, activeClassi
     causalTransitionsVersion: 1,
     // Explicit ball-loss scenarios can choose counterpress, delay or fall.
     causalDefensiveTransitionChoiceVersion: 1,
+    causalDynamicRestDefenceVersion: 1,
+    causalTeamLineSpacingVersion: 1,
     causalPhaseResponsibilitiesVersion: 1,
     phaseResponsibilityPlan:resolvePhaseResponsibilities(phaseResponsibilityPlan,sourcedLineupSnapshot,tactic?.id)
       ?JSON.parse(JSON.stringify(phaseResponsibilityPlan)):null,
@@ -1958,6 +1962,15 @@ export function createMatchdaySession({ teamFit, formation, tactic, activeClassi
     causalCompactBlockVersion: 1,
     // New matches can respond to a prior simulated central attack with a compatible width unit.
     causalWidthRestorationVersion: 1,
+    causalHalfspaceResponseVersion: 1,
+    causalTacticalSpaceVersion: 1,
+    causalPeriodSpaceRegisterVersion: 1,
+    causalPeriodSpaceEvaluationVersion: 1,
+    causalAutonomousSpaceChoiceVersion: 1,
+    causalOpponentReactionWindowsVersion: 1,
+    causalCollectiveOpponentCoverVersion: 1,
+    causalLocalSpaceVersion: 1,
+    causalLocalPassVersion: 1,
     // Only new matches opt in to pre-chance pressing/escape sequences.
     causalPressingVersion: 1,
     causalFirstDefenderDecisionVersion: 1,
@@ -2019,6 +2032,7 @@ export function createMatchdaySession({ teamFit, formation, tactic, activeClassi
     // New matches can resolve a sourced switch-to-cross attack pattern.
     causalOpponentSwitchCrossVersion: 1,
     causalCollectiveSideShiftVersion: 1,
+    causalCollectiveShiftGeometryVersion: 1,
     causalDefensiveRunnerHandoffVersion: 1,
     causalDefensiveMarkingSystemVersion: 1,
     causalLeagueMarkingSystemVersion: 1,
@@ -2647,6 +2661,9 @@ export function advanceMatchClock(session) {
     };
   });
 
+  const tacticalSpace=resolveTacticalSpace(session,tacticalPhase);
+  const spaceRegister=resolvePeriodSpaceRegister(session,tacticalSpace);
+  const spaceEvaluation=resolvePeriodSpaceEvaluation(session,tacticalPhase);
   const note = goalsFor > 0 && goalsAgainst > 0
     ? "Mål i begge ender."
     : goalsFor > 0
@@ -2676,6 +2693,9 @@ export function advanceMatchClock(session) {
         scoreAfter: { ...score },
         expectedGoals: { for: segmentXgFor, against: segmentXgAgainst },
         ...(tacticalXg ? { tacticalXg } : {}),
+        ...(tacticalSpace?{tacticalSpace}:{}),
+        ...(spaceRegister?{spaceRegister}:{}),
+        ...(spaceEvaluation?{spaceEvaluation}:{}),
         ...(tacticalPhase ? {
           tacticalPhase,
           baselineExpectedGoals: { for: baselineForPhase, against: baselineAgainstPhase }
