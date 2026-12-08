@@ -1,3 +1,4 @@
+import { renderPressEscapeScenario } from "./football-press-escape-scenario.js";
 import { activePhaseSelection, renderPhaseResponsibilityEditor } from "./ui/manager-phase-responsibility-editor.js";
 import { migrateSavedPlayerIdentityStorage, normalizePlayablePlayerCatalog } from "./football-player-identity.js";
 import { FOOTBALL_POSITIONS } from "./football-fit-engine.js";
@@ -30,6 +31,7 @@ import { calculateBadgeMetricEffects } from "./football-badge-effect-engine.js";
 import {
   createMatchReport,
   createMatchdaySession,
+  createLeaguePressEscapePolicy,
   resolveMatchdayDecision,
   finalizeMatchdaySession,
   getSessionEventIndex,
@@ -4471,6 +4473,10 @@ function playMatchday() {
     opponent,
     trainingFocus,
     opponentAnalysisPlan: activeAnalysisPlan,
+    autonomousPlanScenario: isLeagueModeActive()
+      ? createLeaguePressEscapePolicy(opponent, getTactic(),
+        state.tactics.find(plan => plan.id === "direct_second_balls"))
+      : null,
     phaseResponsibilityPlan: activePhaseSelection(state.phaseResponsibilitySelection, {
       formationId: formation?.id, planId: getTactic()?.id, lineup: createLineupSnapshot(teamFit)
     }),
@@ -11143,9 +11149,15 @@ function appendOpponentAdjustmentLog(parent, lastMatch) {
 // Byttet er en beslutning på linje med managergrepene, og skal leses som det.
 function appendMatchPlanChangeLog(parent, lastMatch) {
   const changes = Array.isArray(lastMatch?.planChanges) ? lastMatch.planChanges : [];
-  if (!changes.length) return;
+  if (!changes.length && !lastMatch?.pressEscapeReview) return;
 
   appendMatchdaySubheading(parent, "Kampplan underveis");
+  if (lastMatch.pressEscapeReview) {
+    const review = document.createElement("p");
+    review.className = "matchday-decision-detail";
+    review.textContent = lastMatch.pressEscapeReview;
+    parent.append(review);
+  }
 
   changes.forEach((change) => {
     const entry = document.createElement("div");
@@ -14003,6 +14015,8 @@ function renderScenarioList() {
 
   const scenarios = Array.isArray(state.scenarios) ? state.scenarios : [];
   list.textContent = "";
+  const pressEscape = renderPressEscapeScenario(state.leagueClubProfiles, state.tactics);
+  if (pressEscape) list.append(pressEscape);
 
   if (scenarios.length === 0) {
     const empty = document.createElement("p");
