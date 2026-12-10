@@ -73,3 +73,52 @@ export function planChoiceEvent(session,plans,index) {
   return {id:"plan:"+JSON.stringify([event.id,formation,planId,[...new Set(styles)].sort()]),
     title:"Kampplan · "+(event.title||event.id),options};
 }
+
+/** Marking choices use a distinct key tied to the actual defensive context. */
+export function markingChoiceEvent(session,systems,index) {
+  const event=session?.events?.[index];
+  const plan=session?.activePlanSnapshot?.id||session?.tacticSnapshot?.id||session?.selectedTacticId;
+  const formation=session?.selectedFormationId, current=session?.markingSystem;
+  const styles=session?.opponent?.matchupStyles;
+  if(session?.causalDefensiveMarkingSystemVersion!==1||session.phase==="resolved"||
+     !valid(event?.id)||!valid(plan)||!valid(formation)||!valid(current)||
+     !Array.isArray(styles)||!styles.length||!styles.every(valid)||!Array.isArray(systems))return null;
+  const options=systems.filter(o=>valid(o?.id)&&valid(o?.label));
+  if(options.length<2||new Set(options.map(o=>o.id)).size!==options.length||
+     !options.some(o=>o.id===current))return null;
+  return {id:"marking:"+JSON.stringify([event.id,formation,plan,current,[...new Set(styles)].sort()]),
+    title:"Markeringsforsvar · "+(event.title||event.id),options};
+}
+
+/** Exact-player substitution preference. Caller supplies live eligible, ranked candidates. */
+export function substitutionChoiceEvent(session,out,ranked,minute,remaining,index,conditionBands={}) {
+  const event=session?.events?.[index];
+  const plan=session?.activePlanSnapshot?.id||session?.tacticSnapshot?.id||session?.selectedTacticId;
+  const formation=session?.selectedFormationId,styles=session?.opponent?.matchupStyles;
+  if(session?.phase==="resolved"||!valid(event?.id)||!valid(plan)||!valid(formation)||
+    !valid(out?.playerId)||!valid(out?.slotId)||!valid(out?.roleId)||!valid(out?.position)||
+    !Number.isFinite(minute)||minute<=0||minute>=90||!Number.isInteger(remaining)||remaining<=0||
+    !Array.isArray(styles)||!styles.length||!styles.every(valid)||!Array.isArray(ranked))return null;
+  const choices=ranked.filter(o=>valid(o?.inPlayerId)&&valid(o?.inName)&&o.outPlayerId===out.playerId&&
+    o.slotId===out.slotId&&Number.isFinite(o.tiredness)&&Number.isFinite(conditionBands[o.inPlayerId]));
+  if(choices.length<2||new Set(choices.map(o=>o.inPlayerId)).size!==choices.length)return null;
+  const options=choices.map(o=>({id:o.inPlayerId,label:o.inName}));
+  const bands=choices.map(o=>[o.inPlayerId,conditionBands[o.inPlayerId]]).sort((a,b)=>a[0].localeCompare(b[0]));
+  return {id:"substitution:"+JSON.stringify([event.id,formation,plan,session.markingSystem||null,
+    out.playerId,out.slotId,out.roleId,out.position,minute,remaining,Math.floor(choices[0].tiredness*4),
+    [...new Set(styles)].sort(),bands]),title:"Innbytte · "+(out.name||out.playerId)+" · "+minute+" min",options};
+}
+
+/** Weekly tactical focus, scoped to documented opponent and current preparation. */
+export function trainingFocusChoiceEvent(context,focuses) {
+  const {formationId,planId,opponent,programId,weakness,fatigueBand}=context||{};
+  const styles=opponent?.matchupStyles;
+  if(!valid(formationId)||!valid(planId)||opponent?.isClubProfile!==true||
+    !["home","away"].includes(opponent.homeAway)||!Array.isArray(styles)||!styles.length||
+    !styles.every(valid)||!Number.isInteger(fatigueBand)||fatigueBand<0||!Array.isArray(focuses))return null;
+  const options=focuses.filter(f=>valid(f?.id)&&valid(f?.name)).map(f=>({id:f.id,label:f.name}));
+  if(options.length<2||new Set(options.map(o=>o.id)).size!==options.length)return null;
+  return {id:"training_focus:"+JSON.stringify([formationId,planId,opponent.homeAway,
+    [...new Set(styles)].sort(),programId||null,weakness||null,fatigueBand]),
+    title:"Ukens treningsfokus",options};
+}
