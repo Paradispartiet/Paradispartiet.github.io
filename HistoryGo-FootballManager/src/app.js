@@ -4496,7 +4496,7 @@ function playMatchday() {
     opponentAnalysisPlan: activeAnalysisPlan,
     autonomousPlanScenario: isLeagueModeActive()
       ? createLeaguePressEscapePolicy(opponent, getTactic(),
-        state.tactics.find(plan => plan.id === "direct_second_balls"))
+        state.tactics.find(plan => plan.id === "direct_second_balls"),state.tactics)
       : null,
     phaseResponsibilityPlan: activePhaseSelection(state.phaseResponsibilitySelection, {
       formationId: formation?.id, planId: getTactic()?.id, lineup: createLineupSnapshot(teamFit)
@@ -4560,14 +4560,25 @@ function playMatchday() {
 }
 
 // Bare nye, kvalifiserte ligakamper. Lagrede kamper beholder sin klokke.
+// The expanded cohort has deterministic league regression coverage, but
+// remains explicit opt-in until browser and production checks are complete.
+const FINE_CLOCK_ORDINARY_ELITE_OPPONENTS=new Set([
+  "bodo_glimt","viking","brann","molde","rosenborg","tromso","fredrikstad",
+  "valerenga","sarpsborg08","kristiansund","start","aalesund","kfum"
+]);
 function prepareFineClockPilot(session){
+  const clockChoice=new URLSearchParams(window.location.search).get("clock");
+  const opponent=session?.opponent;
+  const existingPilot=session?.autonomousPlanScenario?.basis==="league_home_press_escape" &&
+    ["brann","rosenborg"].includes(opponent?.id) && opponent?.homeAway==="home";
+  const expandedPilot=clockChoice==="2" && state.leagueSeason?.tier?.id==="eliteserien" &&
+    FINE_CLOCK_ORDINARY_ELITE_OPPONENTS.has(opponent?.id) &&
+    ["home","away"].includes(opponent?.homeAway);
   if(session?.matchClockVersion!==undefined || !isLeagueModeActive() ||
-    new URLSearchParams(window.location.search).get("clock")==="1" ||
+    clockChoice==="1" || !(existingPilot||expandedPilot) ||
     session?.phase!=="pre_match" || !["modern_433","4-3-3"].includes(session.formationSnapshot?.id) ||
     !["patient_build_up","direct_second_balls"].includes(session.activePlanSnapshot?.id||session.tacticSnapshot?.id) ||
-    session.autonomousPlanScenario?.basis!=="league_home_press_escape" ||
-    !["brann","rosenborg"].includes(session.opponent?.id) ||
-    session.opponent?.homeAway!=="home" || session.opponent?.isPlayoff ||
+    session.opponent?.isPlayoff ||
     session.opponent?.isClubProfile!==true || !session.opponent?.matchId ||
     !Array.isArray(session.events) || session.events.length!==3 ||
     session.events.some(e=>!e||typeof e.id!=="string"||/scenario|opp_set_piece/.test(e.id)) ||
@@ -11986,7 +11997,7 @@ function appendMatchScoreboard(parent, session) {
   const trigger = latestPlan?.trigger;
   const observedSegment = trigger?.observedSegments?.at(-1);
   const observedEnd = timeline[observedSegment]?.range?.to;
-  if (["repeated_league_build_up_losses","league_controlled_return"].includes(trigger?.basis) &&
+  if (["repeated_league_build_up_losses","league_controlled_return","league_route_choice"].includes(trigger?.basis) &&
       Number.isFinite(observedEnd) && live >= observedEnd &&
       latestPlan.toPlanId === (session.matchClockVersion===2?visiblePlan.planId:session.activePlanSnapshot?.id)) {
     const notice = document.createElement("aside");
@@ -11998,7 +12009,7 @@ function appendMatchScoreboard(parent, session) {
     title.textContent = latestPlan.toPlanName;
     const reason = document.createElement("p");
     reason.className = "matchday-decision-feedback";
-    reason.textContent = trigger.explanation;
+    reason.textContent = [trigger.explanation, trigger.expected].filter(Boolean).join(" ");
     notice.append(title, reason);
     const bookDetail = MATCH_MANAGEMENT_V2_CHAPTERS
       .find(chapter => chapter.id === "v2_match_countermeasures")?.sourceDetails
@@ -12992,6 +13003,42 @@ function renderMatchdayReport(container, lastMatch) {
       ...markingChanges.map(change => "Etter " + change.afterSegments + " perioder: " +
         (MARKING_SYSTEM_LABELS[change.from] || "Ikke valgt") + " → " + (MARKING_SYSTEM_LABELS[change.to] || "Ikke valgt"))
     ]);
+  }
+  const instructionReview=report.individualMarkingInstructions;
+  if(instructionReview){
+    const section=document.createElement("section");
+    section.dataset.individualMarkingInstructions="true";
+    appendMatchdaySubheading(section,"Markeringsoppgaven underveis");
+    appendMatchdayMeta(section,instructionReview.assigned+" perioder med oppgave · "+instructionReview.executed+
+      " med gjennomført fase · "+instructionReview.notExecuted+" uten gjennomført fase");
+    appendMatchdayList(section,instructionReview.intervals.map(p=>p.from+"–"+p.to+" min: "+
+      (p.status==="unassigned"?"Ingen gyldig individuell oppgave":p.markerName+" → "+p.targetName+
+        (p.status==="executed"?" · Markering inngikk i fasen":" · Ingen individuell fase registrert"))));
+    appendMatchdayMeta(section,"Fravær av en gjennomført fase er ikke en feil hos markøren. Eldre perioder uten lagret oppgavehistorikk er utelatt.");
+    body.append(section);
+  }
+  const namedReview=report.individualMarkingReview;
+  if(namedReview){
+    const section=document.createElement("section");
+    section.dataset.individualMarkingReview="true";
+    appendMatchdaySubheading(section,"Individuell markering – gjennomførte faser");
+    appendMatchdayMeta(section,namedReview.periods.length+" modellerte faser · "+namedReview.contained+
+      " avverget · "+namedReview.breakthroughs+" gjennombrudd");
+    appendMatchdayMeta(section,"Dette er utfall for hele forsvarsenheten i simulerte faser, ikke individuelle taklinger eller observerte løp.");
+    const positionLabel={CB:"stopper",DM:"defensiv midtbane",CM:"sentral midtbane",LB:"venstreback",RB:"høyreback",LWB:"venstre vingback",RWB:"høyre vingback"};
+    namedReview.periods.forEach(p=>{
+      const entry=document.createElement("div");
+      entry.className="matchday-decision-entry";
+      entry.dataset.markingReviewSegment=String(p.segment);
+      appendMatchdayMeta(entry,p.from+"–"+p.to+" min · "+p.markerName+" → "+p.targetName+
+        " · "+(p.status==="contained"?"Avverget":"Gjennombrudd"));
+      appendMatchdayMeta(entry,"Sikring: "+p.cover.map(c=>(c.name||c.playerId)+
+        (positionLabel[c.position]?" ("+positionLabel[c.position]+")":"")).join(", "));
+      section.append(entry);
+    });
+    if(markingChanges.length||lastMatch?.substitutions?.length||lastMatch?.planChanges?.length)
+      appendMatchdayMeta(section,"Se kampplan, markeringssystem og spillerbytter i rapporten for endringer underveis. Perioder uten individuell fase er ikke bevis for at en oppgave mislyktes.");
+    body.append(section);
   }
   appendSubstitutionLog(body, lastMatch);
   appendOpponentAdjustmentLog(body, lastMatch);
