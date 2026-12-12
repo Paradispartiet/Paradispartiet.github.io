@@ -17,7 +17,11 @@ export function normalizeChoiceRegister(raw) {
     Number.isInteger(e.reviewAfter)&&e.reviewAfter>=0):[];
   const completed=Array.isArray(raw?.completed)?[...new Set(raw.completed.filter(valid))]:[];
   const history=Array.isArray(raw?.history)?raw.history.filter(h=>valid(h?.key)&&valid(h?.optionId)&&valid(h?.encounterId)):[];
-  return {version:1,enabled:raw?.enabled!==false,entries,completed,history};
+  const planReports=Array.isArray(raw?.planReports)?raw.planReports.filter(p=>valid(p?.matchId) &&
+    valid(p.opponent) && valid(p.formation) && Array.isArray(p.observed) &&
+    ["patient_build_up","direct_second_balls"].includes(p.action) &&
+    ["insufficient_evidence","mixed_observed","improvement_observed","no_improvement_observed"].includes(p.status)).slice(-80):[];
+  return {version:1,...(planReports.length?{planReports}:{}),enabled:raw?.enabled!==false,entries,completed,history};
 }
 export function choiceDecision(register,event,standing) {
   const r=normalizeChoiceRegister(register),key=choiceKey(event,standing);
@@ -25,6 +29,19 @@ export function choiceDecision(register,event,standing) {
   if(!entry||!optionsFor(event).some(o=>o.id===entry.optionId))return {mode:"manual",stage:"first",key};
   if(!r.enabled||entry.manualOnly)return {mode:"manual",stage:"paused",key,entry};
   if(entry.manualCount===1)return {mode:"manual",stage:"confirm",key,entry};
+  if(event.reviewOpponent && ["patient_build_up","direct_second_balls"].includes(entry.optionId)){
+    const prior=r.history.filter(h=>h.key===key && h.optionId===entry.optionId &&
+      h.reviewOpponent===event.reviewOpponent && r.completed.includes(h.matchId)).slice(-2);
+    if(new Set(prior.map(h=>h.matchId)).size!==2 || prior[0].eventIndex!==prior[1].eventIndex ||
+        !valid(prior[0].planEvidence?.context) || prior[0].planEvidence.context!==prior[1].planEvidence?.context ||
+        !prior.every(h=>h.planEvidence?.opponent===event.reviewOpponent &&
+          h.planEvidence.status==="two_breakthroughs" && h.planEvidence.start===[4,9,14][h.eventIndex] &&
+          h.planEvidence.followUp?.segment===h.planEvidence.start+2 &&
+          h.planEvidence.followUp.outcome==="breakthrough" &&
+          ["direct_cover","flank_cover","same_route"].includes(h.planEvidence.followUp.response) &&
+          Array.isArray(h.planEvidence.observations) && h.planEvidence.observations.length===2 && h.planEvidence.observations.every(o=>o==="breakthrough")))
+      return {mode:"manual",stage:"evidence_review",key,entry};
+  }
   if(entry.manualCount===2&&r.completed.length>=entry.reviewAfter)
     return {mode:"manual",stage:"review",key,entry};
   return {mode:"automatic",stage:entry.manualCount===3?"learned":"awaiting_review",key,entry,optionId:entry.optionId};
@@ -47,8 +64,110 @@ export function recordChoice(register,{event,standing,optionId,matchId,eventInde
     manualOnly:previous?.manualOnly===true};
   return {...r,entries:[...r.entries.filter(e=>e.key!==key),entry],
     history:[...r.history,{key,encounterId,matchId,eventIndex,optionId,optionLabel:option.label,
+      ...(domain==="plan" && event.reviewOpponent && ["direct_second_balls","patient_build_up"].includes(optionId)
+        ? {reviewOpponent:event.reviewOpponent}:{}),
       source:automatic?"automatic":"manual",stage:decision.stage}]};
 }
+// Samme oppspill, pressbilde og rollebesetning i begge perioder.
+// Endret dekning kan være et godt motgrep, men gjør paret uegnet for læring.
+function reviewPlanChoice(item,session) {
+  const start=[4,9,14][item.eventIndex];
+  const phases=session.timeline.slice(start,start+2).map(p=>p.tacticalPhase);
+  const route=item.optionId==="patient_build_up"?"third_man":"direct_outlet";
+  const signature=p=>JSON.stringify([p.evidence.pressIntensity,p.evidence.laneCover,
+    p.evidence.meetingForward?.choice,p.evidence.support.map(a=>[a.playerId,a.roleId])]);
+  const comparable=Number.isInteger(start) && phases.length===2 && phases.every(p=>
+    p?.situation==="high_press_vs_build_up" && p.planId===item.optionId && p.route===route &&
+    ["turnover","breakthrough"].includes(p.status) && p.evidence?.coordination==="collective" &&
+    ["central","wide"].includes(p.evidence.laneCover) && Number.isFinite(p.evidence.pressIntensity) &&
+    !p.evidence.leagueDirectResponse && !p.evidence.leagueFlankCover &&
+    Array.isArray(p.evidence.support) && p.evidence.support.length===(route==="third_man"?4:3) &&
+    p.evidence.support.every(a=>valid(a?.playerId)&&valid(a.roleId)) &&
+    signature(p)===signature(phases[0]));
+  const observations=phases.map(p=>p?.status||"unknown");
+  const status=!comparable?"insufficient_evidence":observations.every(o=>o==="breakthrough")?
+    "two_breakthroughs":observations.every(o=>o==="turnover")?"two_turnovers":"mixed";
+  // Se én periode forbi det første paret. Et stengt oppspill skal
+  // utløse ny vurdering selv om begge de første forsøkene lyktes.
+  const segment=start+2, next=session.timeline[segment]?.tacticalPhase;
+  const evidence=next?.evidence;
+  const direct=evidence?.leagueDirectResponse, flank=evidence?.leagueFlankCover;
+  const reaction=direct||flank;
+  const observed=reaction?.observedSegments;
+  const samePair=observed?.length===2 && observed[0]===start && observed[1]===start+1;
+  const actors=phases[0]?.evidence?.support;
+  const directCover=direct?.basis==="simulated_league_direct_route_anticipation" &&
+    route==="direct_outlet" && samePair && Array.isArray(actors) && actors.length===3 &&
+    actors.every((a,i)=>valid(a?.playerId) && a.playerId===direct.playerIds?.[i] &&
+      a?.playerId===evidence.support?.[i]?.playerId && a?.roleId===evidence.support?.[i]?.roleId);
+  const flankCover=flank?.basis==="simulated_flank_marking" && samePair &&
+    Array.isArray(actors) && actors.at(-1)?.playerId===flank.targetId &&
+    valid(flank.markerId) && valid(flank.coverId) && flank.markerId!==flank.coverId;
+  const stable=comparable && next?.situation==="high_press_vs_build_up" &&
+    next.planId===item.optionId && next.route===route && evidence?.coordination==="collective" &&
+    evidence.pressIntensity===phases[0].evidence.pressIntensity &&
+    Array.isArray(evidence.support) && evidence.support.length===actors.length && evidence.support.every(a=>valid(a?.playerId)&&valid(a.roleId));
+  const response=!stable?"unknown":directCover?"direct_cover":flankCover?"flank_cover":
+    !reaction && signature(next)===signature(phases[0])?"same_route":"unknown";
+  const outcome=response!=="unknown" && ["breakthrough","turnover"].includes(next.status)
+    ?next.status:"not_comparable";
+  const context=comparable?signature(phases[0]):null;
+  return {...item,planEvidence:{status,start,observations,context,opponent:session.opponent?.id,
+    followUp:{segment,response,outcome}}};
+}
+
+// Resultater knyttes til ferdigspilte perioder. De teller aldri som klikk.
+export function reviewLeaguePlans(register,session) {
+  const r=normalizeChoiceRegister(register);
+  const {timeline,id,planChanges}=session;
+  if (!valid(id) || r.completed.includes(id) || session.matchClockVersion!==2 ||
+      !Array.isArray(timeline) || timeline.length!==18 || timeline.at(-1)?.range?.to!==90 ||
+      !timeline.every((p,i)=>p?.segment===i) || !Array.isArray(planChanges)) return r;
+  r.history=r.history.map(h=>h.matchId===id && valid(h.reviewOpponent) && h.reviewOpponent===session.opponent?.id
+    ?reviewPlanChoice(h,session):h);
+  const reports=[];
+  for (const change of planChanges) {
+    const trigger=change.trigger;
+    const returning=trigger?.basis==="league_controlled_return";
+    if (!returning && trigger?.basis!=="repeated_league_build_up_losses") continue;
+    const start=trigger.observedSegments?.at(-1)+1;
+    if (!Number.isInteger(start) || start<2 || start>=18) continue;
+    const pair=timeline.slice(start,start+2).map(p=>p.tacticalPhase);
+    const actorKey=p=>JSON.stringify(p?.evidence?.support?.map(a=>[a.playerId,a.roleId]));
+    const comparable=pair.length===2 && pair.every(p=>p?.situation==="high_press_vs_build_up" &&
+      p.planId===change.toPlanId && p.route===(returning?"third_man":"direct_outlet") &&
+      p.evidence?.coordination==="collective" && p.evidence.laneCover===(returning?"direct_outlet":"central") &&
+      p.evidence.pressIntensity===pair[0].evidence.pressIntensity &&
+      Array.isArray(p.evidence.support) && p.evidence.support.length===(returning?4:3) &&
+      actorKey(p)===actorKey(pair[0]) && ["breakthrough","turnover"].includes(p.status));
+    const wins=pair.filter(p=>p?.status==="breakthrough").length;
+    const outcome=wins===2?"improvement_observed":wins===0?"no_improvement_observed":"mixed_observed";
+    const status=comparable && change.evaluation?.status===outcome ? outcome : "insufficient_evidence";
+    const response=returning?start-1:timeline.findIndex((p,i)=>i>=start+2 &&
+      p.tacticalPhase?.evidence?.leagueDirectResponse?.basis==="simulated_league_direct_route_anticipation");
+    reports.push({matchId:id,opponent:session.opponent?.id,formation:session.formationSnapshot?.id,
+      action:change.toPlanId,reason:trigger.explanation,expected:trigger.expected||"Spille forbi sentralt press.",
+      start,status,observed:pair.map(p=>p?.status||"unknown"),response:response>=0?response:null});
+  }
+  return reports.length?{...r,planReports:[...(r.planReports||[]),...reports].slice(-80)}:r;
+}
+
+export function describePlanEvidence(register) {
+  const reports=normalizeChoiceRegister(register).planReports||[];
+  const last=reports.at(-1);
+  if (!last) return "";
+  const similar=reports.filter(p=>p.action===last.action && p.opponent===last.opponent &&
+    p.formation===last.formation && p.status!=="insufficient_evidence");
+  const count=status=>similar.filter(p=>p.status===status).length;
+  const action=last.action==="patient_build_up"?"Tålmodig oppbygging":"Direkte spill";
+  const observed=last.status==="insufficient_evidence"?"For få sammenlignbare perioder.":
+    "Gjennombrudd i "+last.observed.filter(v=>v==="breakthrough").length+" av to perioder.";
+  const response=last.response===null?"":" Motstanderen dekket direkte oppspill i periode "+(last.response+1)+".";
+  return action+" mot "+last.opponent+". "+last.reason+" Mål: "+last.expected+" "+observed+response+
+    " Samme motstander og formasjon: "+count("improvement_observed")+" med to gjennombrudd, "+
+    count("mixed_observed")+" med ett og "+count("no_improvement_observed")+" med to balltap. Utfallene viser ikke årsak.";
+}
+
 export function completeChoiceMatch(register,matchId) {
   const r=normalizeChoiceRegister(register);
   return valid(matchId)&&!r.completed.includes(matchId)?{...r,completed:[...r.completed,matchId]}:r;
@@ -72,7 +191,8 @@ export function planChoiceEvent(session,plans,index) {
     !styles.length||!styles.every(valid)||!Array.isArray(plans)||!plans.some(p=>p?.id===planId))return null;
   const options=plans.filter(p=>valid(p?.id)&&valid(p?.name)).map(p=>({id:p.id,label:p.id===planId?"Behold "+p.name:p.name}));
   if(!options.some(p=>p.id===planId)||options.length<2)return null;
-  return {id:"plan:"+JSON.stringify([event.id,formation,planId,[...new Set(styles)].sort()]),
+  const evidence=valid(session.opponent?.id) && session.matchClockVersion===2 && session.autonomousPlanScenario?.returnVersion===1;
+  return {...(evidence?{reviewOpponent:session.opponent.id}:{}),id:"plan:"+JSON.stringify([event.id,formation,planId,[...new Set(styles)].sort()]),
     title:"Kampplan · "+(event.title||event.id),options};
 }
 
