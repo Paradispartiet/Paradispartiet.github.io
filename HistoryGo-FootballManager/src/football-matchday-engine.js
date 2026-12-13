@@ -34,6 +34,7 @@ import { buildTacticalKnowledgeFeedback } from "./football-tactical-knowledge.js
 import { resolveTacticalPossession, summarizeTacticalPossessions, resolveTacticalSpace } from "./football-matchday-tactical-possession.js";
 import { resolvePeriodSpaceRegister } from "./football-matchday-space-register.js";
 import { resolvePeriodSpaceEvaluation } from "./football-matchday-space-evaluation.js";
+import { resolveLocalBallEpisode } from "./football-matchday-ball-handoff.js";
 
 // HG Football Manager — Matchday Engine (v1)
 //
@@ -1556,7 +1557,18 @@ export function generateMatchdayEvents({ formation, tacticalProfile, opponent, o
   // stil-familie via baseStyleId for å gjenbruke hendelsesbiblioteket.
   const opponentStyle = opponent?.baseStyleId || opponent?.id;
   const defaultOpponentEvent = (opponent?.homeAway === "away" && OPPONENT_AWAY_EVENTS[opponentStyle])
-    || OPPONENT_EVENTS[opponent?.id] || OPPONENT_EVENTS[opponentStyle] || null;
+    || OPPONENT_EVENTS[opponent?.id] || OPPONENT_EVENTS[opponentStyle]
+    || (opponent?.historicalExhibitionDecision === true ? {
+      id: "opp_exhibition_balance",
+      title: "Balansen i kampen",
+      text: "Vurder om laget skal beholde kampplanen, øke angrepstrykket eller sikre rommene bak ballen. Dette er en generell spillsituasjon, ikke en historisk observert hendelse.",
+      pressure: "medium",
+      options: [
+        opt("exhibition_hold", "Behold kampplanen", [m("roleFitAverage", 60)], IMPACTS.holdPlan, 0),
+        opt("exhibition_attack", "Øk angrepstrykket", [m("depthScore", 62)], IMPACTS.aggressive, 1),
+        opt("exhibition_protect", "Sikre restforsvaret", [m("restDefenseScore", 56)], IMPACTS.defensive, 0)
+      ]
+    } : null);
   // A documented set-piece focus can replace, not add to, the normal
   // opponent scenario. Fixture selection is a game assumption, not a rate
   // of historical corners/free kicks; no extra events or historical formation.
@@ -2852,6 +2864,10 @@ export function advanceMatchClock(session) {
     resolveOwnFreeKick(session,{rng:()=>highPressPhaseRoll(session,played+":own-free-kick")}) ||
     resolveOpponentSetPiece(session, { rng: () => highPressPhaseRoll(session, played + ":opponent-set-piece") });
   const duelPhase=!setPiecePhase?resolveFinishingDuel(session,{rng:()=>highPressPhaseRoll(session,played+":finishing-duel")}):null;
+  // Resolve the immediate local continuation inside the source event,
+  // never by importing possession from the previous five-minute bucket.
+  const episode=resolveLocalBallEpisode(session,setPiecePhase||duelPhase,
+    {rng:()=>highPressPhaseRoll(session,played+":local-episode-finish")});
   const buildUpPhase = !setPiecePhase && !duelPhase ? resolveHighPressBuildUp(session, { rng: () => highPressPhaseRoll(session, played) }) : null;
   // Mutually exclusive phase per period: opponent press vs compact low block.
   // Existing saves never acquire the new low-block model on restore.
@@ -2909,10 +2925,15 @@ export function advanceMatchClock(session) {
       }) || resolveOpponentDirectSecondBall(session, {
         rng: () => highPressPhaseRoll(session, played + ":opponent-direct-second-ball")
       }) : null;
-  const phase = transition ? {
+  const selectedPhase = transition ? {
     ...buildUpPhase, transition, xgDeltaAgainst: transition.xgDeltaAgainst
   } : setPiecePhase || duelPhase || buildUpPhase || compactPhase || pressingPhase || controlPhase ||
     authoredSequencePhase || opponentRunPhase;
+  const episodeShot=episode?.finish?.evidence.duelShot||null;
+  const phase=episode?{...selectedPhase,
+    xgDeltaFor:(selectedPhase.xgDeltaFor||0)+(episodeShot?.side==="for"?episodeShot.quality:0),
+    xgDeltaAgainst:(selectedPhase.xgDeltaAgainst||0)+(episodeShot?.side==="against"?episodeShot.quality:0),
+    evidence:{...selectedPhase.evidence,localBallEpisode:episode}}:selectedPhase;
   const rate = currentExpectedGoalRate(session);
   const share = finePeriod?.durationShare ?? 1 / totalSegments;
   const staticEdge = periodPlanMatchupEdge(session);
@@ -2923,7 +2944,11 @@ export function advanceMatchClock(session) {
   // ordinary open-play chance sampler a second time.
   const specialist=Boolean(setPiecePhase||duelPhase);
   if(fineClock&&specialist&&session.fineClockSpecialistsVersion!==1)return session;
-  const fineBudget=fineClock?allocateOpenPlayXg(finePeriod.durationMinutes,
+  // Reserve the final minute of this bucket for the explicit <=45s
+  // episode and its source event. Background opportunities sample only
+  // the other four minutes, not the same modeled action sequence.
+  const backgroundMinutes=finePeriod?.durationMinutes-(episode?1:0);
+  const fineBudget=fineClock?allocateOpenPlayXg(backgroundMinutes,
     {for:Math.max(0,neutralRateFor),against:Math.max(0,neutralRateAgainst)},
     {for:specialist?0:phase?.xgDeltaFor||0,against:specialist?0:phase?.xgDeltaAgainst||0}):null;
   if(fineClock&&!fineBudget)return session;
@@ -2934,8 +2959,8 @@ export function advanceMatchClock(session) {
   const penaltyShot=phase?.situation==="penalty_kick"?phase.evidence.penaltyShot:null;
   const duelShot=phase?.situation==="finishing_duel"?phase.evidence.duelShot:null;
   const dedicatedShot=penaltyShot||duelShot;
-  const dedicatedFor=dedicatedShot?.side==="for"?dedicatedShot.quality:0;
-  const dedicatedAgainst=dedicatedShot?.side==="against"?dedicatedShot.quality:0;
+  const dedicatedFor=(dedicatedShot?.side==="for"?dedicatedShot.quality:0)+(episodeShot?.side==="for"?episodeShot.quality:0);
+  const dedicatedAgainst=(dedicatedShot?.side==="against"?dedicatedShot.quality:0)+(episodeShot?.side==="against"?episodeShot.quality:0);
   const fineOpenFor=fineClock?Math.max(0,fineBudget.expectedGoals.for+
     (specialist?(phase?.xgDeltaFor||0)-dedicatedFor:0)):null;
   const fineOpenAgainst=fineClock?Math.max(0,fineBudget.expectedGoals.against+
@@ -2978,13 +3003,17 @@ export function advanceMatchClock(session) {
   // hva som skjedde.
   const range = finePeriod?.range || segmentRange(played, totalSegments);
   const penaltyChance=createPenaltyChance(tacticalPhase,range);
-  const duelChance=createDuelChance(tacticalPhase,range);
+  const eventRange=episode?{from:range.to,to:range.to}:range;
+  const backgroundRange=episode?{from:range.from,to:range.to-1}:range;
+  const duelChance=createDuelChance(tacticalPhase,eventRange);
+  const episodeChance=episodeShot?createDuelChance(episode.finish,eventRange):null;
   const generatedChances = [
-    ...(fineClock?buildFineClockChances(fineOpenFor,range,"for"):buildChances(round2(segmentXgFor-dedicatedFor), { ...range, side: "for" })),
-    ...(fineClock?buildFineClockChances(fineOpenAgainst,range,"against"):buildChances(round2(segmentXgAgainst-dedicatedAgainst), { ...range, side: "against" })),
+    ...(fineClock?buildFineClockChances(fineOpenFor,backgroundRange,"for"):buildChances(round2(segmentXgFor-dedicatedFor), { ...range, side: "for" })),
+    ...(fineClock?buildFineClockChances(fineOpenAgainst,backgroundRange,"against"):buildChances(round2(segmentXgAgainst-dedicatedAgainst), { ...range, side: "against" })),
     ...(penaltyChance?[penaltyChance]:[]),
-    ...(duelChance?[duelChance]:[])
-  ].sort((a, b) => a.minute - b.minute || (a.side === "for" ? -1 : 1));
+    ...(duelChance?[duelChance]:[]),
+    ...(episodeChance?[episodeChance]:[])
+  ].sort((a, b) => a.minute - b.minute || (episode&&a.duelShot&&b.duelShot?0:(a.side === "for" ? -1 : 1)));
   const chances = tacticalPhase?.situation === "compact_block_vs_attack"
     ? annotateCompactBlockChances(generatedChances, tacticalPhase)
     : tacticalPhase?.situation === "our_press_vs_opponent_build_up"
