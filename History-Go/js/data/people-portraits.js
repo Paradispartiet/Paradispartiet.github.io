@@ -2,6 +2,369 @@
   "use strict";
 
   const portraits = {
+    "georg_bull": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Georg_Bull_OB.F15053b.jpg",
+      "credit": "Ukjent fotograf / Oslo Museum (OB.F15053b)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modification": "Størrelsestilpasset og konvertert til WebP."
+    },
+    "inger_lise_rypdal": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:ABBA_Waterloo_-_Christiania_Teater_Oslo_-_Inger_Lise_Rypdal_(4).jpg",
+      "credit": "Ssu",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "modification": "Størrelsestilpasset og konvertert til WebP."
+    },
+    "heinrich_ernst_schirmer": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Knud_Bergslien_-_Heinrich_Ernst_Schirmer_-_Norsk_portrettarkiv_-_Riksantikvaren_-_S000179_(cropped).jpg",
+      "credit": "Knud Bergslien / Riksantikvaren (S000179)",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+      "modification": "Størrelsestilpasset arkivutsnitt og konvertert til WebP.",
+      "assetKind": "illustration"
+    },
+    "leonor_teles": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:MKr25818_Leonor_Teles_and_Jo%C3%A3o_Canijo_(Mal_(Mal_Viver%2C_Berlinale_2023).jpg",
+      "credit": "Martin Kraft (photo.martinkraft.com)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Beskåret rundt Leonor Teles og konvertert til WebP."
+    },
+    "iver_elieson_glads_molle": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Portrett_av_Iver_Elieson_-_Oslo_Museum_-_OB.00124.jpg",
+      "credit": "Ukjent kunstner / Oslo Museum (OB.00124)",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP.",
+      "assetKind": "illustration"
+    },
+    "kari_diesen": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Kari-Diesen-OB.F13362.jpg",
+      "credit": "Ukjent fotograf / Oslo Museum (OB.F13362)",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "miksa_roth": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:R%C3%B3th_Miksa.jpg",
+      "credit": "Aladár Székely",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
+      "modification": "Konvertert til WebP uten oppskalering."
+    },
+    "arpad_szenes": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:%C3%81rp%C3%A1d_Szenes_Busto_na_Esta%C3%A7%C3%A3o_do_Metro_do_Rato_01.jpg",
+      "credit": "GualdimG (foto av bysten i Rato)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP.",
+      "assetKind": "illustration"
+    },
+    "karl_xii": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Copy_Charles_XII_-_Nationalmuseum_-_17886.png",
+      "credit": "Hyacinthe Rigauds verksted / Nationalmuseum (NM 883)",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP.",
+      "assetKind": "illustration"
+    },
+    "ulrik_frederik_gyldenlove": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Frans_van_Mieris_(I)_-_Portr%C3%A6t_af_grev_Ulrik_Frederik_Gyldenl%C3%B8ve_(1638-1704)%2C_1662%2C_KMSsp565.jpg",
+      "credit": "Frans van Mieris den eldre / Statens Museum for Kunst (KMSsp565)",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP.",
+      "assetKind": "illustration"
+    },
+    "vilhelm_dybwad": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Vilhelm-dybwad.png",
+      "credit": "Christoffer Gade Rude / Oslo Museum (OB.F12819æ)",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "marit_moum_aune": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Marit_Moum_Aune.jpg",
+      "credit": "Trond Rømo",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "modification": "Konvertert til WebP uten beskjæring eller oppskalering.",
+      "assetKind": "illustration"
+    },
+    "aud_schonemann": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Aud_Sch%C3%B8nemann_1970_(cropped).jpeg",
+      "credit": "Rigmor Dahl Delphin",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "bokken_lasson": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bokken_Lasson_TM_T01046a.jpg",
+      "credit": "Ukjent fotograf / Oslo Museum (TM.T01046a)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "gustav_berg_jaeger": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Gustav_Berg-J%C3%A6ger_i_Kringkastingsselskapet_AS_1925_-_Wilse_-_NF.WB_19287.jpg",
+      "credit": "Anders Beer Wilse / Norsk Folkemuseum (NF.WB 19287)",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "torbjorn_yggeseth": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Torbj%C3%B8rn_Yggeseth_1960b.jpg",
+      "credit": "UPI",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "jelena_valbe": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Yelena_V%C3%A4lbe_in_2021_-_01.jpg",
+      "credit": "Idrettsdepartementet i Republikken Tatarstan",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "armin_kogler": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Holmenkollen_Ski_Festival_1980_DEX_PR_014286_(cropped).jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "bjorn_wirkola": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Bj%C3%B8rn_Wirkola_(DEX_PR_000170).jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "julija_tsjepalova": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Julia_Tchepalova_by_Ivan_Isaev_from_Russian_Ski_Magazine.JPG",
+      "credit": "Ivan Isaev / Russian Ski Magazine",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "larissa_lazutina": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D0%B7%D1%83%D1%82%D0%B8%D0%BD%D0%B0_%D0%9B%D0%B0%D1%80%D0%B8%D1%81%D0%B0_%D0%95%D0%B2%D0%B3%D0%B5%D0%BD%D1%8C%D0%B5%D0%B2%D0%BD%D0%B0.jpg",
+      "credit": "Det russiske forsvarsdepartementet",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "marjatta_kajosmaa": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Holmenkollen_Ski_Festival_1972_DEX_PR_014059_(cropped).jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "torbjorn_falkanger": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Torbj%C3%B8rn_Falkanger_61136.jpeg",
+      "credit": "Alf Schrøder",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "hallgeir_brenden": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Hallgeir_Brenden_-_Fo30141603170059.jpg",
+      "credit": "Ukjent fotograf / Arkivverket (Billedbladet Nå, Fo30141603170059)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "reidar_andersen": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Reidar_Andersen_989.jpeg",
+      "credit": "Ukjent fotograf / Norsk Bergverksmuseum",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "toralf_engan": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Toralf_Engan_1957.jpg",
+      "credit": "Ukjent fotograf / Schrøder Foto i Trondheim",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "gregor_schlierenzauer": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:20150927_FIS_Summer_Grand_Prix_Hinzenbach_4650.jpg",
+      "credit": "Ailura",
+      "license": "CC BY-SA 3.0 at",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "marjo_matikainen": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Marjomatikainenkalstr%C3%B6m.jpg",
+      "credit": "Motopark",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "martin_koch": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Martin_Koch_(2011)_cropped.jpg",
+      "credit": "Sławek (foto), César (utsnitt)",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "matti_hautamaki": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Matti_Hautam%C3%A4ki_FIN.JPG",
+      "credit": "Bjoertvedt",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "toni_nieminen": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Toni_Nieminen_(FIN)_1992.jpg",
+      "credit": "Ukjent fotograf / Lahti bymuseum (Finna)",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "ernst_vettori": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Ernst_Vettori_(AUT)_2016.jpg",
+      "credit": "Ailura",
+      "license": "CC BY-SA 3.0 at",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "helena_takalo": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Holmenkollen_Ski_Festival_1976_DEX_PR_014185_(cropped).jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "helmut_recknagel": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Feldberg-_Internationales_Skispringen%3B_Helmut_Recknagel_mit_Skiern%3B_Portrait_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._046981b.jpeg",
+      "credit": "Willy Pragher / Landesarchiv Baden-Württemberg, Staatsarchiv Freiburg W 134 Nr. 046981b",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "hilkka_riihivuori": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Hilkka_Riihivuori_DEX_PR_014300.jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Beskåret rundt utøveren og konvertert til WebP uten oppskalering."
+    },
+    "severin_freund": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Severin_Freund_(13172563724)_(cropped).jpg",
+      "credit": "Fryta 73",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "stefania_belmondo": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Stefania_Belmondo_1992.jpg",
+      "credit": "Wayne77",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Beskåret rundt utøveren og konvertert til WebP uten oppskalering."
+    },
+    "brit_pettersen": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Brit_Pettersen_DEX_PR_014292.jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "noriaki_kasai": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:20170105_VST_Bischofshofen_2734_(cropped).jpg",
+      "credit": "Ailura",
+      "license": "CC BY-SA 3.0 at",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/deed.en",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "sara_takanashi": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Sara_Takanashi_Hinterzarten2012.jpg",
+      "credit": "MartinPutz",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "stefan_kraft": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:20190302_FIS_NWSC_Seefeld_Medal_Ceremony_Stefan_Kraft_850_6737.jpg",
+      "credit": "Granada",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "anette_boe": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Anette_B%C3%B8e_(NOR)_2019.jpg",
+      "credit": "Ailura",
+      "license": "CC BY-SA 3.0 Austria",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/at/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "odd_bjorn_hjelmeset": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Odd-Bj%C3%B8rn_Hjelmeset_(NOR).jpg",
+      "credit": "Lennart Kjellman",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "modification": "Størrelsestilpasset uten oppskalering og konvertert til WebP."
+    },
+    "arne_hoel": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Arne_Hoel_1948.jpg",
+      "credit": "Ukjent fotograf / Norsk Bergverksmuseum",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Kilden viser et utsnitt av lagbildet fra St. Moritz i 1948. Konvertert til WebP uten oppskalering."
+    },
+    "adam_malysz": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Adam_Malysz.jpg",
+      "credit": "Cezary Piwowarski",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
+    "berit_aunli": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Berit_Aunli_DEX_PR_014268_(cropped).jpg",
+      "credit": "Paul Andreas Røstad / DEXTRA Photo",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
+    "espen_bredesen": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Espen_Bredesen_(cropped).JPG",
+      "credit": "Bjoertvedt",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
+    "jens_weissflog": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:2017-10-03_FIS_SGP_2017_Klingenthal_0_Jens_Wei%C3%9Fflog.jpg",
+      "credit": "Christian Bier",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
+    "magnar_estenstad": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Magnar_Estenstad_1949.jpg",
+      "credit": "Carl Normann / DigitaltMuseum",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
+    "simon_ammann": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Simon_Ammann_(2011).jpg",
+      "credit": "Sławek",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
+    "thomas_alsgaard": {
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Thomas_Alsgaard_(NOR)_2013.jpg",
+      "credit": "Bysprinten",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "modification": "Størrelsestilpasset uten beskjæring eller oppskalering og konvertert til WebP."
+    },
     "alexander_lange_kielland": {
       "sourcePage": "https://commons.wikimedia.org/wiki/File:Portrett_av_Alexander_Kielland_%286943431657%29.jpg",
       "credit": "E. Hohlenberg / Nasjonalbiblioteket",
