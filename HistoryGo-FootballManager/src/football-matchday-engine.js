@@ -12,7 +12,8 @@ import { validOwnFreeKickScenario, resolveOwnFreeKick, annotateOwnFreeKickChance
 import { validRestartScenario, resolveRestartPhase } from "./football-matchday-restart-rules.js";
 import { validOwnCornerScenario, resolveOwnCorner, annotateOwnCornerChances } from "./football-matchday-own-corner.js";
 import { createLineupSnapshot, attributeGoal, createMatchPlayerStats, sourcedRecoverySkillsForPlayer, sourcedDefensiveReactionSkillsForPlayer, sourcedCreativeSkillsForPlayer, sourcedAerialSkillsForPlayer, sourcedHoldUpSkillsForPlayer, sourcedReceivingSkillsForPlayer } from "./football-player-stats.js";
-import { applySubstitution, aggregateSourcedMetricBonuses, createBenchSnapshot, playedPlayersFor, sourcedMetricBonusesForAssignment } from "./football-substitutions.js";
+import { liveInjuryCandidate, conditionFor } from "./football-player-condition.js";
+import { applySubstitution, availableSubstitutions, rankSubstitutionsForSlot, applyUnreplacedInjuryWithdrawal, fillEmergencyVacancy, aggregateSourcedMetricBonuses, createBenchSnapshot, playedPlayersFor, sourcedMetricBonusesForAssignment } from "./football-substitutions.js";
 import { evaluateTrainingDecisionSupport } from "./football-training-week.js";
 import { buildMatchExplanation } from "./football-match-explanation-engine.js";
 import { evaluateHistoricalOpponentMatchup } from "./football-historical-opponent-profiles.js";
@@ -1867,7 +1868,7 @@ export function resolveMatchdayDecision({ event, option, tacticalProfile, matchE
 export const MATCH_MARKING_SYSTEMS=Object.freeze(["zonal","man_oriented","hybrid"]);
 
 export function applyMatchMarkingSystem(session,system) {
-  if(session?.causalDefensiveMarkingSystemVersion!==1||session.phase==="resolved"||
+  if(session?.abandonment||session?.causalDefensiveMarkingSystemVersion!==1||session.phase==="resolved"||
     !MATCH_MARKING_SYSTEMS.includes(system)||session.markingSystem===system)return session;
   return discardInvalidIndividualMarking({...session,markingSystem:system,markingSystemChanges:[...asArray(session.markingSystemChanges),
     {from:session.markingSystem??null,to:system,afterSegments:asArray(session.timeline).length}]});
@@ -2271,7 +2272,7 @@ export function projectMatchPlanTacticalProfile(tacticalProfile, currentTeamFit,
 // eller den samme sesjonen når byttet ikke gir mening (ferdig kamp, samme plan).
 export function applyMatchPlanChange(session, nextPlan, { opponent, currentTeamFit, nextTeamFit, currentPlanData, players, roles } = {}) {
   if (!session || typeof session !== "object") return session;
-  if (session.phase === "resolved") return session;
+  if (session.phase === "resolved" || session.abandonment) return session;
 
   const storedPlan = session.activePlanSnapshot || session.tacticSnapshot || null;
   // Resolve the complete canonical plan when available. Older saved matches
@@ -2527,6 +2528,7 @@ function currentExpectedGoalRate(session) {
     for: base.expectedGoalsFor + totals.xgDeltaFor + totals.momentumDelta * 0.04,
     against:
       base.expectedGoalsAgainst + totals.xgDeltaAgainst + totals.riskDelta * 0.05 - totals.tacticalClarityDelta * 0.04
+      + (asArray(session.lineupSnapshot).some(p=>p.position==="GK"&&p.emergencyKeeper===true)?0.35:0)
   };
 }
 
@@ -2820,6 +2822,7 @@ function fineClockNextBlock(session) {
   return block;
 }
 export function advanceMatchClockBlock(session) {
+  if(session?.pendingMatchInjury||session?.abandonment)return session;
   if(session?.matchClockVersion!==2) return advanceMatchClock(session);
   const block=fineClockNextBlock(session);
   if(!block) return session;
@@ -2839,6 +2842,7 @@ function buildFineClockChances(xg,range,side) {
   });
 }
 export function advanceMatchClock(session) {
+  if(session?.pendingMatchInjury||session?.abandonment)return session;
   if (!session || typeof session !== "object") return session;
   const fineClock=session.matchClockVersion===2;
   const finePeriod=fineClock?fineClockNextBlock(session)?.[0]:null;
@@ -3597,7 +3601,152 @@ export function currentMatchMinute(session) {
 // Gjør et innbytte OG legg det i minuttloggen, slik at kampen leses som én
 // fortelling: sjanser, mål, grep, planbytter, motstanderens svar og byttene dine
 // i samme spor.
+// Explicit confirmed injury at an already revealed decision pause. Not a
+// stochastic live trigger. Keeper replacement and abandonment remain separate.
+export function applyConfirmedMatchInjuryWithdrawal(session, {playerId, injury, emergencyKeeperId} = {}) {
+  if(session?.abandonment)return session;
+  if (getSessionEventIndex(session) === null || !Array.isArray(session.timeline)) return session;
+  const minute = currentMatchMinute(session);
+  if (session.liveMinute !== minute || minute <= 0 || minute >= 90) return session;
+  const player = asArray(session.lineupSnapshot).find(entry => entry.playerId === playerId);
+  if (!player || !player.position || (player.position === "GK"&&!emergencyKeeperId)) return session;
+  const next = applyUnreplacedInjuryWithdrawal(session, {playerId, minute, injury, emergencyKeeperId});
+  if (next === session) return session;
+
+  // Reuse the established missing-slot penalty, rather than adding a second
+  // independent injury xG bonus. Only future periods read the updated snapshot.
+  const strength = session.strengthSnapshot;
+  if (!Number.isFinite(strength?.finalStrength) || !Number.isInteger(strength?.modifiers?.missing)) return session;
+  const missing = strength.modifiers.missing + 1;
+  const previousPenalty = num(strength.modifiers.incompletePenalty);
+  const incompletePenalty = Math.min(45, 6 + missing * 5);
+  const oldBonuses = aggregateSourcedMetricBonuses(session.lineupSnapshot);
+  const newBonuses = aggregateSourcedMetricBonuses(next.lineupSnapshot);
+  const oldProfile = session.teamFitSnapshot?.tacticalProfile;
+  let tacticalProfile = oldProfile;
+  if (oldProfile && session.sourcedSubstitutionVersion >= 1) {
+    const baseline = session.sourcedSubstitutionVersion === 2 ? session.sourcedSubstitutionBaseline : null;
+    tacticalProfile = {...oldProfile};
+    for (const key of Object.keys(newBonuses)) {
+      tacticalProfile[key] = baseline?.tacticalProfile && baseline?.bonuses
+        ? clamp(num(baseline.tacticalProfile[key]) + newBonuses[key] - num(baseline.bonuses[key]))
+        : clamp(num(oldProfile[key]) + newBonuses[key] - oldBonuses[key]);
+    }
+  }
+  const updated = {
+    ...next,
+    strengthSnapshot: {...strength, finalStrength: clamp(strength.finalStrength - (incompletePenalty - previousPenalty)),
+      modifiers: {...strength.modifiers, missing, incompletePenalty}},
+    teamFitSnapshot: {...session.teamFitSnapshot, tacticalProfile}
+  };
+  if (tacticalProfile && session.planMatchup) {
+    updated.planMatchup = evaluatePlanVsOpponent(session.activePlanSnapshot || session.tacticSnapshot, session.opponent, {tacticalProfile});
+  }
+  return logMatchMoment(discardInvalidIndividualMarking(updated), {
+    type:"injury", side:"for", detail:`${player.name || playerId} må ut med skade. Laget fortsetter med ${next.lineupSnapshot.length} spillere.${emergencyKeeperId?" "+(next.lineupSnapshot.find(p=>p.playerId===emergencyKeeperId)?.name||emergencyKeeperId)+" overtar som nødkeeper.":""}`
+  });
+}
+
+// Pilot: one automatic opportunity at the final revealed manager pause,
+// for outfield players, with mandatory replacement where available. Preserve the risk ledger
+// in the session so reloads never create additional injury opportunities.
+export function resolveLateMatchOverload(session, {conditions=[],intensity=1,rng=Math.random,multiPause=false,emergencyKeeper=false,allowAbandonment=false}={}) {
+  const index=getSessionEventIndex(session);
+  if (!session || session.abandonment || session.lateInjuryChecked || session.pendingMatchInjury || index===null ||
+      (!multiPause && index!==asArray(session.events).length-1) ||
+      asArray(session.injuryPauseChecks).includes(index) ||
+      session.liveMinute!==currentMatchMinute(session) || session.liveMinute<=0 || session.liveMinute>=90) return session;
+  const available=availableSubstitutions(session);
+  const canReplace=available.remaining>0 && available.bench.length>0;
+  const onPitchCount=available.onPitch.length;
+  // Only opt-in callers may enter the new terminal state. With an unused
+  // bench at seven, defer until the atomic replacement policy is integrated.
+  const terminalCandidate=allowAbandonment&&onPitchCount===7&&!canReplace;
+  if(onPitchCount<=7&&!terminalCandidate)return session;
+  const exposure=new Map(asArray(session.liveInjuryExposure).map(e=>[e.playerId,e.chance]));
+  const fraction=multiPause?Math.min(0.5,0.5*session.liveMinute/70):0.5;
+  let next=session;
+  for(const player of available.onPitch) {
+    if (!player.position || (player.position==="GK"&&!multiPause&&!terminalCandidate)) continue;
+    const ranked=canReplace?rankSubstitutionsForSlot({session,outPlayerId:player.playerId,minute:session.liveMinute}):[];
+    const eligible=player.position==="GK"?ranked.filter(e=>available.bench.some(b=>b.playerId===e.inPlayerId&&asArray(b.naturalPositions).includes("GK"))):ranked;
+    const emergencyIds=player.position==="GK"&&!eligible.length&&emergencyKeeper
+      ?available.onPitch.filter(p=>p.playerId!==player.playerId&&p.position&&p.position!=="GK").map(p=>p.playerId):[];
+    if(player.position==="GK"&&!eligible.length&&!emergencyIds.length&&!terminalCandidate)continue;
+    if(canReplace&&!eligible.length&&!emergencyIds.length)continue;
+    const candidate=liveInjuryCandidate(conditionFor(conditions,player.playerId),{
+      playerId:player.playerId,minutes:session.liveMinute-num(player.onFrom),intensity,rng,
+      reserved:exposure.get(player.playerId)||0,fraction
+    });
+    if(!candidate)continue;
+    if(candidate.injury){
+      if(terminalCandidate){
+        const stopped=abandonMatchForInjury(next,candidate);
+        if(stopped===next)continue;
+        next=stopped;
+      }else if(emergencyIds.length){
+        next=logMatchMoment({...next,pendingMatchInjury:{playerId:player.playerId,name:player.name,slotId:player.slotId,minute:session.liveMinute,injury:{...candidate.injury},allowedEmergencyKeeperIds:emergencyIds}},{
+          type:"injury",side:"for",detail:`${player.name||player.playerId} må ut. Velg en utespiller som nødkeeper.`
+        });
+      }else if(canReplace){
+        next=logMatchMoment({...next,pendingMatchInjury:{playerId:player.playerId,name:player.name,slotId:player.slotId,minute:session.liveMinute,injury:{...candidate.injury},...(player.position==="GK"?{allowedReplacementIds:eligible.map(e=>e.inPlayerId)}:{})}},{
+          type:"injury",side:"for",detail:`${player.name || player.playerId} må erstattes på grunn av skade.`
+        });
+      }else{
+        const withdrawn=applyConfirmedMatchInjuryWithdrawal(next,candidate);
+        if(withdrawn===next)continue;
+        next=withdrawn;
+      }
+    }
+    exposure.set(candidate.playerId,candidate.chance);
+    if(candidate.injury)break;
+  }
+  return {...next,lateInjuryChecked:index===asArray(session.events).length-1,
+    ...(multiPause?{injuryPauseChecks:[...asArray(session.injuryPauseChecks),index]}:{}),
+    liveInjuryExposure:[...exposure].map(([playerId,chance])=>({playerId,chance}))};
+}
+
+export function resolveEmergencyKeeper(session, {playerId}={}) {
+  const pending=session?.pendingMatchInjury;
+  if(!pending||!asArray(pending.allowedEmergencyKeeperIds).includes(playerId)||
+      session.liveMinute!==pending.minute||currentMatchMinute(session)!==pending.minute)return session;
+  const next=applyConfirmedMatchInjuryWithdrawal(session,{playerId:pending.playerId,injury:pending.injury,emergencyKeeperId:playerId});
+  return next===session?session:{...next,pendingMatchInjury:null};
+}
+
+export function applyEmergencyVacancySubstitution(session,{inPlayerId}={}) {
+  if(session?.abandonment)return session;
+  const minute=currentMatchMinute(session);
+  if(getSessionEventIndex(session)===null||session.liveMinute!==minute)return session;
+  const strength=session.strengthSnapshot;
+  if(!Number.isFinite(strength?.finalStrength)||!Number.isInteger(strength?.modifiers?.missing)||strength.modifiers.missing<1)return session;
+  const next=fillEmergencyVacancy(session,{inPlayerId,minute});
+  if(next===session)return session;
+  const missing=strength.modifiers.missing-1;
+  const incompletePenalty=missing?Math.min(45,6+missing*5):0;
+  const oldBonuses=aggregateSourcedMetricBonuses(session.lineupSnapshot),newBonuses=aggregateSourcedMetricBonuses(next.lineupSnapshot);
+  const oldProfile=session.teamFitSnapshot?.tacticalProfile;
+  let tacticalProfile=oldProfile;
+  if(oldProfile&&session.sourcedSubstitutionVersion>=1){
+    const baseline=session.sourcedSubstitutionVersion===2?session.sourcedSubstitutionBaseline:null;
+    tacticalProfile={...oldProfile};
+    for(const key of Object.keys(newBonuses))tacticalProfile[key]=baseline?.tacticalProfile&&baseline?.bonuses
+      ?clamp(num(baseline.tacticalProfile[key])+newBonuses[key]-num(baseline.bonuses[key]))
+      :clamp(num(oldProfile[key])+newBonuses[key]-oldBonuses[key]);
+  }
+  const updated={...next,strengthSnapshot:{...strength,finalStrength:clamp(strength.finalStrength+num(strength.modifiers.incompletePenalty)-incompletePenalty),
+    modifiers:{...strength.modifiers,missing,incompletePenalty}},teamFitSnapshot:{...session.teamFitSnapshot,tacticalProfile}};
+  if(tacticalProfile&&session.planMatchup)updated.planMatchup=evaluatePlanVsOpponent(session.activePlanSnapshot||session.tacticSnapshot,session.opponent,{tacticalProfile});
+  return logMatchMoment(discardInvalidIndividualMarking(updated),{minute,type:"substitution",side:"for",detail:next.substitutions.at(-1).summary});
+}
+
 export function applyMatchdaySubstitution(session, { outPlayerId, inPlayerId, minute, gameState } = {}) {
+  if(session?.abandonment)return session;
+  const pending=session?.pendingMatchInjury;
+  if(pending && (Array.isArray(pending.allowedEmergencyKeeperIds) || outPlayerId!==pending.playerId || minute!==pending.minute ||
+      session.liveMinute!==pending.minute ||
+      (Array.isArray(pending.allowedReplacementIds)&&!pending.allowedReplacementIds.includes(inPlayerId)) ||
+      !availableSubstitutions(session).bench.some(p=>p.playerId===inPlayerId))) return session;
   // Byttet skjer «nå»: der perioden som nettopp ble spilt sluttet. Uten det
   // ville minuttet i loggen og minuttet spilleren faktisk kom inn spriket, og
   // spilletiden hans blitt feil.
@@ -3619,7 +3768,9 @@ export function applyMatchdaySubstitution(session, { outPlayerId, inPlayerId, mi
     : next;
   const done = asArray(rechecked.substitutions);
   const latest = done[done.length - 1];
-  return logMatchMoment(discardInvalidIndividualMarking(rechecked), {
+  const resolved=pending ? {...rechecked,pendingMatchInjury:null,
+    injuryWithdrawals:[...asArray(rechecked.injuryWithdrawals),{...pending,injury:{...pending.injury},replacementId:inPlayerId}]} : rechecked;
+  return logMatchMoment(discardInvalidIndividualMarking(resolved), {
     minute: at,
     type: "substitution",
     side: "for",
@@ -3643,7 +3794,67 @@ function goalCreditsForResult(session, goalsFor) {
   return out;
 }
 
+// Explicit confirmed injury at a revealed decision pause, with no replacement
+// available. Do not activate this in the app until competition adjudication
+// and persistence are integrated. A stopped match is not a 90-minute result.
+export function abandonMatchForInjury(session,{playerId,injury}={}) {
+  const minute=currentMatchMinute(session);
+  if(!session||session.abandonment||session.pendingMatchInjury||
+      getSessionEventIndex(session)===null||session.liveMinute!==minute||
+      !Number.isInteger(minute)||minute<=0||minute>=90||
+      !Number.isInteger(injury?.weeksOut)||injury.weeksOut<1)return session;
+  const lineup=asArray(session.lineupSnapshot);
+  if(lineup.length!==7||new Set(lineup.map(p=>p.playerId)).size!==7)return session;
+  const player=lineup.find(p=>p.playerId===playerId);
+  if(!player||minute<=num(player.onFrom))return session;
+  const available=availableSubstitutions(session);
+  // Conservative pilot: any unused bench with quota left defers adjudication.
+  if(available.remaining>0&&available.bench.length>0)return session;
+  const previous=asArray(session.injuryWithdrawals);
+  if(previous.some(e=>e.playerId===playerId||e.minute>minute))return session;
+  const played=new Map(asArray(session.playedPlayers).map(p=>[p.playerId,{...p}]));
+  for(const p of lineup)if(!played.has(p.playerId))
+    played.set(p.playerId,{playerId:p.playerId,name:p.name,position:p.position,from:num(p.onFrom),to:null});
+  if(lineup.some(p=>played.get(p.playerId).to!=null||num(played.get(p.playerId).from)>=minute))return session;
+  for(const p of lineup)played.get(p.playerId).to=minute;
+  const next={...session,lineupSnapshot:lineup.filter(p=>p.playerId!==playerId),
+    playedPlayers:[...played.values()],pendingMatchInjury:null,
+    injuryWithdrawals:[...previous,{playerId,name:player.name,slotId:player.slotId,minute,injury:{...injury}}],
+    abandonment:{reason:"below_minimum_players",minute,playerId,playersRemaining:6,adjudication:"pending"}};
+  // The terminal event is at the actual stop minute, even if another log
+  // entry already exists at that minute. The legacy log helper shifts ties.
+  const log=asArray(session.minuteLog);
+  if(log.some(e=>!Number.isInteger(e.minute)||e.minute>minute))return session;
+  return {...next,minuteLog:[...log,{minute,type:"injury",side:"for",
+    detail:`${player.name||playerId} må ut. Kampen avbrytes: færre enn sju spillere.`,
+    scoreAfter:{...session.score}}]};
+}
+
+// Keep the observed result separate from any awarded competition result.
+// In particular, never synthesize goals or assign an official outcome here.
+export function createAbandonedMatchRecord(session) {
+  const a=session?.abandonment;
+  if(!a||a.reason!=="below_minimum_players"||a.adjudication!=="pending"||
+      a.minute!==session.liveMinute||a.minute!==currentMatchMinute(session)||
+      a.playersRemaining!==6||asArray(session.lineupSnapshot).length!==6||
+      typeof session.id!=="string"||!session.id||
+      !["for","against"].every(k=>Number.isInteger(session.score?.[k])&&session.score[k]>=0))return null;
+  const timeline=asArray(session.timeline);
+  const credits=asArray(session.goalCredits).filter(g=>Number.isFinite(g.minute)&&g.minute<=a.minute);
+  const opponent=session.opponent;
+  const fixtureId=typeof opponent?.matchId==="string"&&opponent.matchId?opponent.matchId:null;
+  const competition=fixtureId?(opponent.isPlayoff===true?"playoff":typeof opponent.tournamentStage==="string"?"tournament":opponent.isClubProfile===true?"league":null):null;
+  return {id:`abandoned-${session.id}`,status:"abandoned",playedMinutes:a.minute,fixtureId,competition,
+    observedScore:{...session.score},officialScore:null,outcome:null,
+    abandonment:{...a},timeline:timeline.map(p=>({...p})),
+    expectedGoals:Object.fromEntries(["for","against"].map(k=>[k,round2(timeline.reduce((n,p)=>n+num(p.expectedGoals?.[k]),0))])),
+    playerStats:createMatchPlayerStats(playedPlayersFor(session,a.minute),credits),
+    injuryWithdrawals:asArray(session.injuryWithdrawals).map(e=>({...e,injury:{...e.injury}})),
+    minuteLog:asArray(session.minuteLog).map(e=>({...e}))};
+}
+
 export function finalizeMatchdaySession(session) {
+  if (session?.pendingMatchInjury||session?.abandonment) return null;
   if (!session || typeof session !== "object") {
     return null;
   }
@@ -3928,6 +4139,8 @@ export function finalizeMatchdaySession(session) {
     // Byttene står for seg i rapporten, som planbyttene: manageren skal kunne
     // lese hva omstillingen kostet og ga.
     substitutions: substitutions.map((entry) => ({ ...entry })),
+    ...(asArray(session.injuryWithdrawals).length ? {injuryWithdrawals:session.injuryWithdrawals.map(entry=>({...entry,injury:{...entry.injury}}))}:{}),
+    ...((session.lateInjuryChecked||asArray(session.injuryPauseChecks).length) ? {liveInjuryExposure:asArray(session.liveInjuryExposure).map(entry=>({...entry}))}:{}),
     minuteLog: asArray(session.minuteLog).map((entry) => ({ ...entry })),
     activePlanSnapshot: session.activePlanSnapshot || session.tacticSnapshot || null,
     ...(session.causalDefensiveMarkingSystemVersion===1?{markingSystem:session.markingSystem??null,
