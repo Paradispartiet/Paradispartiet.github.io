@@ -29,7 +29,8 @@ import { getTrainingWorkspaceTarget, syncTrainingWorkspace } from "./ui/training
 import { compactPlayerName, describeTacticalFit } from "./ui/manager-lineup-presentation.js";
 import { visibleMatchLog, visibleMatchScore, visibleMatchPlanState, createMatchdaySceneModel, renderManagerMatchdayCommand, syncMatchdaySceneScoreboard } from "./ui/manager-matchday-presentation.js";
 import { createSeasonSceneModel, renderSeasonCommand, renderSeasonLeagueOverview } from "./ui/manager-season-presentation.js";
-import { createOfficeSceneModel, renderOfficeCommand } from "./ui/manager-office-presentation.js";
+import { createOfficeSceneModel, renderOfficeCommand, renderManagerEvidenceBrief } from "./ui/manager-office-presentation.js";
+import { buildManagerEvidence } from "./football-manager-evidence.js";
 import { renderManagerStaffRoster } from "./ui/manager-staff-workspace-v1.js";
 import { createManagerTrainingSceneModel, renderManagerTrainingCommand } from "./ui/manager-training-presentation.js";
 import { createContextualTrainingSessions, summarizeTrainingReadiness } from "./football-training-session-guidance.js";
@@ -263,6 +264,8 @@ import {
   summarizeIndividualTraining
 } from "./football-individual-training.js";
 import { sanitizeMedicalRehabilitationPlan } from "./football-medical-decision-learning.js";
+import { buildTrainingLearningFactors } from "./football-training-motivation.js";
+import { summarizeMatchMotivation } from "./football-match-motivation.js";
 import { buildStaffIdentitySummary } from "./football-staff-identity-engine.js";
 import { createClubCommunicationTimeline, normalizeClubMailSignal } from "./football-club-communication.js";
 import { createClubMailReader } from "./ui/manager-club-mail-reader.js";
@@ -4588,6 +4591,8 @@ function playMatchday() {
     // startet sliten er tom tidligere.
     conditionPenalty: getSquadFatiguePenalty(teamFit),
     conditionByPlayerId: getFreshnessByPlayerId(),
+    motivationModifier: isLeagueModeActive() && isLeagueSeasonActive()
+      ? summarizeMatchMotivation(getInboxState(), createLineupSnapshot(teamFit), getPlayerCondition(), Number(state.leagueSeason?.seasonNumber) || 1, Number(state.clubWeekState?.week)).modifier : 0,
     // Role Familiarity Engine v1: liten, klampet kampstyrke-bonus for kontinuitet
     // i rollene. Beregnet utenfor fit-motoren og matet inn additivt.
     roleFamiliarityBonus: getLineupFamiliaritySummary(teamFit).bonus,
@@ -6272,6 +6277,8 @@ function appendManagerChoiceRegister(parent) {
 }
 function renderOfficeScene(teamFit) {
   const container = elements.officeCommand;
+  const assistantHost = document.getElementById("managerEvidenceHost");
+  if (assistantHost) { assistantHost.replaceChildren(); assistantHost.hidden = true; }
   if (!container) return;
   if (!isLeagueModeActive() || !isLeagueSeasonActive()) {
     container.textContent = "";
@@ -6310,7 +6317,26 @@ function renderOfficeScene(teamFit) {
     mediaPressure: state.clubWeekState?.mediaPressure
   });
 
+  // FM AI 8.1: read the active league snapshot only. Never save or apply advice.
+  const asOf = { season:Number(season?.seasonNumber), week:Number(state.clubWeekState?.week),
+    day: { analysis:1, inbox:2, training:3, match_prep:5, matchday:6, review:7 }[state.clubWeekState?.phase] };
+  const conditions = getPlayerCondition();
+  const inbox = getInboxState();
+  const managerEvidence = buildManagerEvidence({
+    players: getUnlockedPlayers().map(player => ({ playerId:player.id, name:player.name })),
+    conditions, inbox, asOf, intensity:getMatchIntensityFactor(),
+    matchInput: { teamFit, formation:getFormation(),
+      activeClassifications:getActiveTeamClassifications(),
+      conditionPenalty:getSquadFatiguePenalty(teamFit),
+      roleFamiliarityBonus:getLineupFamiliaritySummary(teamFit).bonus,
+      weaknessWorkBonus:getLineupWeaknessWork(teamFit).bonus,
+      motivationModifier:summarizeMatchMotivation(inbox,createLineupSnapshot(teamFit),conditions,asOf.season,asOf.week).modifier }
+  });
   renderOfficeCommand(container, model, { onOpenArea: (target) => activateTab(target) });
+  if (assistantHost) {
+    const briefing = renderManagerEvidenceBrief(managerEvidence);
+    if (briefing) { assistantHost.append(briefing); assistantHost.hidden = false; }
+  }
 }
 
 function renderModeIsolation() {
@@ -11393,6 +11419,8 @@ function renderMatchdaySessionPreMatch(container, session) {
   if (familiarityBonus > 0) {
     planLines.push(`Rolleerfaring: +${familiarityBonus} lagstyrke fra kontinuitet i rollene`);
   }
+  const motivationModifier = Number(session.strengthSnapshot?.modifiers?.motivationModifier) || 0;
+  if (motivationModifier !== 0) planLines.push(`Simulert arbeidsmotivasjon: ${motivationModifier > 0 ? "+" : ""}${motivationModifier} lagstyrke`);
   const coach = session.coachSnapshot;
   if (coach) {
     planLines.push(
@@ -13810,8 +13838,11 @@ function applyIndividualTrainingWeek(completedWeek = Number(state.clubWeekState?
   const playersById = {};
   getUnlockedPlayers().forEach((player) => { playersById[player.id] = player; });
 
+  const learningFactorsByPlayerId = isLeagueModeActive() && state.leagueSeason?.status === "active"
+    ? buildTrainingLearningFactors(getInboxState(), assignments, conditionsById, Number(state.leagueSeason.seasonNumber) || 1, completedWeek) : {};
   const resolved = resolveIndividualTrainingWeek({
     catalogue: state.individualTrainingCatalogue,
+    learningFactorsByPlayerId,
     assignments,
     playersById,
     conditionsById,
@@ -13839,7 +13870,7 @@ function applyIndividualTrainingWeek(completedWeek = Number(state.clubWeekState?
     const gains = resolved.weaknessTargets.map((target) => ({
       playerId: target.playerId,
       attributeId: target.attributeId,
-      growth: weeklyWeaknessGrowth(state.weaknessCatalogue, target.attributeId, target.staffFactor)
+      growth: weeklyWeaknessGrowth(state.weaknessCatalogue, target.attributeId, target.staffFactor, target.learningFactor)
     }));
     state.teamMerits.weaknessProgress = applyWeaknessTraining(getWeaknessProgressStore(), gains);
     saveTeamMerits();
