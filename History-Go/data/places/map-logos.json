@@ -2,6 +2,18 @@
   "version": 1,
   "approved": [
     {
+      "placeId": "holen_ladested",
+      "src": "bilder/kart/steder/holen_ladested-v1.webp"
+    },
+    {
+      "placeId": "svartlamon_trondheim",
+      "src": "bilder/kart/steder/svartlamon_trondheim-v1.webp"
+    },
+    {
+      "placeId": "son_ladested",
+      "src": "bilder/kart/steder/son_ladested-v1.webp"
+    },
+    {
       "placeId": "varteig_kirke",
       "src": "bilder/kart/steder/varteig_kirke-v1.webp"
     },
@@ -1228,6 +1240,22 @@
     {
       "placeId": "eidsberg_kirke",
       "src": "bilder/kart/steder/eidsberg_kirke-v1.webp"
+    },
+    {
+      "placeId": "spydeberg_prestegard_1814",
+      "src": "bilder/kart/steder/spydeberg_prestegard_1814-v1.webp"
+    },
+    {
+      "placeId": "askim_gummivarefabrikk",
+      "src": "bilder/kart/steder/askim_gummivarefabrikk-v1.webp"
+    },
+    {
+      "placeId": "hoytorp_fort",
+      "src": "bilder/kart/steder/hoytorp_fort-v1.webp"
+    },
+    {
+      "placeId": "rakkestad_prestegard_1814",
+      "src": "bilder/kart/steder/rakkestad_prestegard_1814-v1.webp"
     }
   ],
   "candidates": [
@@ -1611,6 +1639,90 @@
     }
   ],
   "intakeVariants": [
+    {
+      "placeId": "holen_ladested",
+      "src": "bilder/kart/steder/holen_ladested-v1.webp",
+      "variantId": "holen_ladested-v1",
+      "originalFilename": "holen_ladested-v1-original.png",
+      "originalSize": [
+        1774,
+        887
+      ],
+      "originalSha256": "c0b4ef02caa716ad869edced427d75574fda88cdf3b42237ab96154c9964f9cd",
+      "width": 512,
+      "height": 270,
+      "sha256": "270db60f933d478d7744699167ee1ea3752ecf21afa051bf3e5888525864893a",
+      "gitBlob": "c95c3db5d812d168979315bd3044f22ae66609be",
+      "bytes": 136746,
+      "placeFile": "data/places/by/akershus/holen_ladested/holen_ladested.json",
+      "canonicalName": "Hølen ladested",
+      "review": "reference_review",
+      "approved": true,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "c95c3db5d812d168979315bd3044f22ae66609be",
+        "date": "2026-12-18",
+        "reference": "https://www.vestby.kommune.no/download/18.18c119ba194d84639a5189b9/1740389855262/Kommunedelplan%2520for%2520kulturminner%25202017-2021.pdf#page=14",
+        "note": "Stilisert utsnitt av Torget i Hølen med Røttergården og Doktorgården etter NIKUs fargefoto fra 2013 i Vestby kommunes kulturminneplan, trykt side 14. Motivet viser et kulturmiljø, ikke hele ladestedet. Kartpunkt og radius er uendret."
+      }
+    },
+    {
+      "placeId": "svartlamon_trondheim",
+      "src": "bilder/kart/steder/svartlamon_trondheim-v1.webp",
+      "variantId": "svartlamon_trondheim-v1",
+      "originalFilename": "svartlamon_trondheim-v1-original.png",
+      "originalSize": [
+        2172,
+        724
+      ],
+      "originalSha256": "2a3546476f8c66209e9db89dc5ca99d864d64fd3c221a9f9ed52fe1b4cea7af8",
+      "width": 512,
+      "height": 185,
+      "sha256": "cc2ded3c280839f8bc54169eb53f0e12363616e3e5288170e21c1d9fdf64027d",
+      "gitBlob": "87a35c006773ce281c9684d76a696b016c3362ff",
+      "bytes": 118856,
+      "placeFile": "data/places/subkultur/trondelag/svartlamon_trondheim/svartlamon_trondheim.json",
+      "canonicalName": "Svartlamon",
+      "review": "reference_review",
+      "approved": true,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "87a35c006773ce281c9684d76a696b016c3362ff",
+        "date": "2026-12-18",
+        "reference": "https://www.noysomarkitekter.no/eksperimentboliger-pa-svartlamon",
+        "note": "Representativ rekke med selvbygde eksperimentboliger, etter arkitektens ferdigfoto. Motivet viser et utsnitt av bydelen, ikke hele områdegeometrien. Bygget fra samme arkiverte original, med karttilpasset WebP. OSM 99524733 og eksisterende kartpunkt er uendret."
+      }
+    },
+    {
+      "placeId": "son_ladested",
+      "src": "bilder/kart/steder/son_ladested-v1.webp",
+      "variantId": "son_ladested-v1",
+      "originalFilename": "son_ladested-v1-original.png",
+      "originalSize": [
+        1774,
+        887
+      ],
+      "originalSha256": "182dc3fe23d581353034ed0d79bae271d603ff1de6fdd9ef79edbb29b53068da",
+      "width": 512,
+      "height": 263,
+      "sha256": "23d359dfc1d348cd459c55ecefa7beb036cc8b2cbc4ba1cee0cba023fe105143",
+      "gitBlob": "60dd61f6b7ddc06e539646dd2e5ec81fedf2b0e8",
+      "bytes": 104864,
+      "placeFile": "data/places/by/akershus/son_ladested/son_ladested.json",
+      "canonicalName": "Son ladested",
+      "review": "reference_review",
+      "approved": true,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "60dd61f6b7ddc06e539646dd2e5ec81fedf2b0e8",
+        "date": "2026-12-18",
+        "reference": "https://www.vestby.kommune.no/download/18.18c119ba194d84639a5189b9/1740389855262/Kommunedelplan%2520for%2520kulturminner%25202017-2021.pdf#page=45",
+        "note": "Stilisert utsnitt av Son torg med den røde Spinnerigården til venstre og den hvite Thornegården til høyre, etter Akershus fylkeskommunes foto i Vestby kommunes kulturminneplan, trykt side 45. Motivet viser torget, ikke havna eller hele ladestedet. Kartpunkt og radius er uendret."
+      }
+    },
     {
       "placeId": "varteig_kirke",
       "src": "bilder/kart/steder/varteig_kirke-v1.webp",
@@ -11552,6 +11664,118 @@
         "date": "2026-12-18",
         "reference": "https://www.kirken.no/nn-NO/fellesrad/indreostfold/menigheter/eidsberg/v%C3%A5rekirker/eidsberg/ ; https://commons.wikimedia.org/wiki/File:Eidsbergkirke2.jpg",
         "note": "Selvstendig illustrasjon av dagens hvitkalkede gotiske kirke, med vestgavlens tredelte åpninger, kobberspiret og tverrskipet. Foto av Hans Rasmus Glomsrud viser bygningsdetaljene; fotografiets bildeflate er ikke gjenbrukt. Kartanker, radius, adkomst og stedskort er uendret."
+      }
+    },
+    {
+      "placeId": "spydeberg_prestegard_1814",
+      "src": "bilder/kart/steder/spydeberg_prestegard_1814-v1.webp",
+      "variantId": "spydeberg_prestegard_1814-v1",
+      "review": "reference_review",
+      "approved": true,
+      "originalFilename": "Spydeberg prestegård - V1.png",
+      "originalSha256": "3f65084beef219c08736a51279dfe01f9d2f70c342cc2a0de5101c44d55e5923",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "width": 512,
+      "height": 341,
+      "gitBlob": "235a32d8be30fb7be15bcd0113a115489b453375",
+      "sha256": "87971fd06f2a27169539e2fbaaa1dbc7a27771bd55d320f6e05a8a014d95f64d",
+      "bytes": 54298,
+      "placeFile": "data/places/politikk/ostfold/spydeberg_prestegard_1814/spydeberg_prestegard_1814.json",
+      "canonicalName": "Spydeberg prestegård / Spydebergstatsrådet",
+      "visualReview": {
+        "status": "approved",
+        "approved": true,
+        "reviewedGitBlob": "235a32d8be30fb7be15bcd0113a115489b453375",
+        "date": "2026-12-18",
+        "reference": "https://www.visitnorway.no/listings/spydeberg-presteg%C3%A5rd/26644/ ; https://riksantikvaren.no/kulturhistorie/fredens-hage/",
+        "note": "Selvstendig illustrasjon av dagens fredede hovedbygning: røde tegltak, lyst panel, det hevede midtpartiet og verandaen. Ikke en rekonstruksjon av 1814. Stedsindeks, koordinater, radius og Spydeberg kirke beholdes uendret."
+      }
+    },
+    {
+      "placeId": "askim_gummivarefabrikk",
+      "src": "bilder/kart/steder/askim_gummivarefabrikk-v1.webp",
+      "variantId": "askim_gummivarefabrikk-v1",
+      "review": "reference_review",
+      "approved": true,
+      "originalFilename": "Askim Gummivarefabrikk - V1.png",
+      "originalSha256": "47e4dcb7072afa9dafed5455919b042f365bd0790647bc468d1cee424101c69c",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "width": 512,
+      "height": 341,
+      "gitBlob": "50b664f60690fa84be9a7096488085f072ea3835",
+      "sha256": "97e3f4a0ea21d87cfb3e3b3ef632bf9864b44bd2f22328888e225e254734f3f0",
+      "bytes": 62218,
+      "placeFile": "data/places/naeringsliv/ostfold/askim_gummivarefabrikk/askim_gummivarefabrikk.json",
+      "canonicalName": "Askim Gummivarefabrikk / Viking",
+      "visualReview": {
+        "status": "approved",
+        "approved": true,
+        "reviewedGitBlob": "50b664f60690fa84be9a7096488085f072ea3835",
+        "date": "2026-12-18",
+        "reference": "https://www.io.kommune.no/_f/p1/i2ca8adae-d45b-4bca-bf3f-b9575d38f9dc/plan-for-kulturminner-kulturmiljoer-og-kulturlandskap-2010-2021-1.pdf#page=30 ; https://askimtorget.no/om-oss/historie/",
+        "note": "Ny, stilisert akvarell av den bevarte teglfasaden mot Eidsbergveien som vist i kommunens kulturminneplan, ikke av hele den historiske fabrikken eller en moderne senterinngang. Originalfotoet er kun referanse. Kartanker, radius, stedskort og annet innhold er uendret."
+      }
+    },
+    {
+      "placeId": "hoytorp_fort",
+      "src": "bilder/kart/steder/hoytorp_fort-v1.webp",
+      "variantId": "hoytorp_fort-v1",
+      "review": "reference_review",
+      "approved": true,
+      "originalFilename": "Høytorp fort – Rugevillaen V1.png",
+      "originalSha256": "cb7ffff8089fa81b7b3f9bb57adf217ce1db5c7afa75f2a423d7a4ef4703ea94",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "width": 512,
+      "height": 341,
+      "gitBlob": "d8fc0d690a49062fb7df60fcb2411744f1a364a6",
+      "sha256": "01ed18f04b7cf7bf4d528493493529175cb3a25f619138780911b43b2119c3f5",
+      "bytes": 68534,
+      "placeFile": "data/places/historie/ostfold/places_historie_ostfold_batch2/hoytorp_fort.json",
+      "canonicalName": "Høytorp fort",
+      "visualReview": {
+        "status": "approved",
+        "approved": true,
+        "reviewedGitBlob": "d8fc0d690a49062fb7df60fcb2411744f1a364a6",
+        "date": "2026-12-18",
+        "reference": "https://www.eidsberghistorielag.no/documents/8252/7526/6807/30032/9982090/Haakon%20nr%2015%20til%20kunde%20web.pdf#page=41 ; https://www.io.kommune.no/tjenester/kultur-idrett-og-fritid/kultur-og-fritidsaktiviteter/kulturvern-og-kulturminner/hoytorp-fort/",
+        "note": "Ny akvarell med Rugevillaens fasade som gjenkjennelig del av kulturmiljøet, etter Dag Mysens fotografi i Eidsberg Historielags tidsskrift (trykt side 39). Historisk områdeanker representerer fortsatt hele Høytorp fort, ikke villaen eller en inngang. Ingen kartdata eller stedskort endret."
+      }
+    },
+    {
+      "placeId": "rakkestad_prestegard_1814",
+      "src": "bilder/kart/steder/rakkestad_prestegard_1814-v1.webp",
+      "variantId": "rakkestad_prestegard_1814-v1",
+      "review": "reference_review",
+      "approved": true,
+      "originalFilename": "Rakkestad prestegård – V1.png",
+      "originalSha256": "e13984c7d776c7ff017d532c28b862bbf62053f2412e3d812113be8153181e81",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "width": 512,
+      "height": 341,
+      "gitBlob": "86dbf34ad091ebf3773cbbec11cdea73a0811531",
+      "sha256": "416f13b0974df71f6612b436c5ce42037a7db0dded5ff5712f16c18ab0519236",
+      "bytes": 48866,
+      "placeFile": "data/places/historie/ostfold/places_historie_ostfold_batch4/rakkestad_prestegard_1814.json",
+      "canonicalName": "Rakkestad prestegård",
+      "visualReview": {
+        "status": "approved",
+        "approved": true,
+        "reviewedGitBlob": "86dbf34ad091ebf3773cbbec11cdea73a0811531",
+        "date": "2026-12-18",
+        "reference": "https://www.allstad.no/presteboliger/rakkestad-prestebolig ; https://lokalhistoriewiki.no/wiki/Rakkestad_presteg%C3%A5rd",
+        "note": "Ny akvarell av dagens rødrosa hovedbygning, etter Allstads sørfasadefoto og luftfoto. Dagens volum er formet av ombyggingen i 1838; illustrasjonen er ikke en 1814-rekonstruksjon. Kirken er utelatt fra motivet og beholder sitt eget separate kartpunkt. Kartanker, radius og stedskort uendret."
       }
     }
   ]
