@@ -11,7 +11,7 @@
     "schema": "history_go_fagverk_registry_v1",
     "version": "3.17.15",
     "updated_at": "2026-10-28",
-    "content_sha256": "9211e70c96767dc24f2d4b28bad97b2edc6a1ff01c8ca67adf77671a67998ee0"
+    "content_sha256": "a64a2d090ece8eb21e8fc495cacd641e0df47bd9135e16bb8094ee683ef6f973"
   },
   "subject_inventory": {
     "path": "data/fagverk/subject_inventory.json",
@@ -27,7 +27,7 @@
     "schema": null,
     "version": null,
     "updated_at": null,
-    "content_sha256": "bc87537194e4b40f08d0bd841b9263a6e1e1d9a4f05c02ac6bcb3ee2fd340741"
+    "content_sha256": "3de15e78a95647bc7605bb5b147be699b3f84fb3d7de2511324ce9240751d671"
   },
   "summary": {
     "subject_count": 20,
@@ -36,9 +36,9 @@
     "chapter_subject_count": 18,
     "chapter_count": 191,
     "module_file_count": 497,
-    "package_file_count": 573,
+    "package_file_count": 579,
     "chapter_referenced_file_count": 935,
-    "referenced_file_count": 1437,
+    "referenced_file_count": 1443,
     "missing_file_count": 0,
     "optional_gap_count": 1
   },
@@ -2956,9 +2956,9 @@
         "version"
       ],
       "missing_manifest_fields": [],
-      "package_file_count": 170,
+      "package_file_count": 176,
       "required_package_file_count": 4,
-      "optional_package_file_count": 166,
+      "optional_package_file_count": 172,
       "package_files": [
         {
           "path": "data/fag/historie/case_requirements_historie_canonical_v1.json",
@@ -3201,6 +3201,18 @@
           "content_sha256": "ca05f78be46c60df6745803f85daee3cbf54bf4a16afd1eb6e732b00bb695b2e"
         },
         {
+          "path": "data/quiz/historie/criciuma_casa_do_vo_justi_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.criciuma_casa_do_vo_justi.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "30091b5d590ef68e8f19c5e3c79e8409d031015168ef1941abaa16e1c822fdf6"
+        },
+        {
           "path": "data/quiz/historie/criciuma_catedral_sao_jose_sets.json",
           "required": false,
           "fields": [
@@ -3247,6 +3259,18 @@
           ],
           "exists": true,
           "content_sha256": "b4bce79fc2f577e36cc78d06ae48936c6dc7614b23a6c98b7ea4c66be0656a24"
+        },
+        {
+          "path": "data/quiz/historie/criciuma_monumento_ao_mineiro_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.criciuma_monumento_ao_mineiro.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "5808043f790ec0bd56b06893dd2c92fbfcad3ebfde3b4c07ca2b76d747e61e0d"
         },
         {
           "path": "data/quiz/historie/criciuma_monumento_as_etnias_sets.json",
@@ -3813,6 +3837,18 @@
           "content_sha256": "da71d4ba5e05172081866410eb8adc9dee365edce3914035c0532ea122053fa3"
         },
         {
+          "path": "data/quiz/production_briefs/historie/criciuma_casa_do_vo_justi.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.criciuma_casa_do_vo_justi.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "7ebc316a440daf0d2ccd5b0fc426df9afd78bcf0df50037403584e6a23ba0f1b"
+        },
+        {
           "path": "data/quiz/production_briefs/historie/criciuma_catedral_sao_jose.json",
           "required": false,
           "fields": [
@@ -3859,6 +3895,18 @@
           ],
           "exists": true,
           "content_sha256": "7f956c89cbad648da625cc95d5a402d26c282a6f6c546aee6d9f7facfe69f2e5"
+        },
+        {
+          "path": "data/quiz/production_briefs/historie/criciuma_monumento_ao_mineiro.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.criciuma_monumento_ao_mineiro.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "743842d6c0b2a9f90ffbe1ccbc4ac2d03f54d626bf4405bb447013d8f27a82f2"
         },
         {
           "path": "data/quiz/production_briefs/historie/criciuma_monumento_as_etnias.json",
@@ -4425,6 +4473,18 @@
           "content_sha256": "4eec40974c1b0088ba2a27722c1d0f043035ff0a9e4375d85fe7fbe7043c5fb0"
         },
         {
+          "path": "data/quiz/production_context/historie/criciuma_casa_do_vo_justi.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.criciuma_casa_do_vo_justi.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "e2368660632ed1b8eb4e40cf96fbb10ce0f3dc1c850fd5a88ff898852227694a"
+        },
+        {
           "path": "data/quiz/production_context/historie/criciuma_catedral_sao_jose.json",
           "required": false,
           "fields": [
@@ -4471,6 +4531,18 @@
           ],
           "exists": true,
           "content_sha256": "9a4ef781157dd58104594ee8723a710fa5e5b6eea42ab72f56181561c5d12cdc"
+        },
+        {
+          "path": "data/quiz/production_context/historie/criciuma_monumento_ao_mineiro.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.criciuma_monumento_ao_mineiro.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "1454f587078d59ae832c27ba56e401b5de7d01979ddd7b3c7df7bf5d9c62fef0"
         },
         {
           "path": "data/quiz/production_context/historie/criciuma_monumento_as_etnias.json",
@@ -5001,20 +5073,20 @@
           "content_sha256": "40c2c68b75d6be84e0ce52faeaf382dddec4d1a87789ac772af2452323591e5c"
         }
       ],
-      "package_content_sha256": "e565d992fab537a9c6f25957b2b4807f415d1795c6ad2725c90a5ae97ef6fdf0",
+      "package_content_sha256": "87c18d68b95ffe95d1412a995724a3ea10ddca99aee2855f1854adfa352764ef",
       "chapter_count": 23,
       "module_file_count": 69,
       "brief_file_count": 0,
       "claims_file_count": 0,
       "chapter_referenced_file_count": 92,
       "chapter_content_sha256": "bedfd019dc2fa60ba92a540bf6b9f2504e0f6b1680350762a5fe074e82153148",
-      "referenced_file_count": 262,
+      "referenced_file_count": 268,
       "missing_required_files": [],
       "missing_optional_files": [],
       "missing_chapter_files": [],
       "missing_files": [],
-      "structure_sha256": "7292d715e8f0caa5f9b8edbe8e0e01721b1d827c63d41cb7d893c84f2b1f30cb",
-      "content_sha256": "0aa95968bb4981fd3a3435056667b7d1d13ffe9a82f683d9494f061f109f95f3",
+      "structure_sha256": "2e2df5750791f96283a94ad5c8f59238c98c3b886b5722fe755892f3caee026e",
+      "content_sha256": "9ff0a2b39ce40345a707fa0a28f8148541efdb929616fe7ba7d7d842d1378fab",
       "chapters": [
         {
           "chapter_id": "historisk_tid_periodisering",
@@ -9597,5 +9669,5 @@
       ]
     }
   },
-  "release_sha256": "1cb3ee68b45c71fc7732f56f0ebadce116b56f8dcab9189b9aa7ddc5a1ab37d7"
+  "release_sha256": "5ac6bddde2c4f90529e07e384ad3e3066df7991b7ac8b7dfb6896ccafc6512ea"
 }
