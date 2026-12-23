@@ -301,24 +301,56 @@
       const path = text(place?.[field]);
       const meta = place?.[field + "Meta"];
       const license = /^CC BY-SA (3\.0|4\.0)$/.exec(text(meta?.license));
+      const norway = text(meta?.license) === "CC BY-SA 3.0 NO";
+      const norwayDeed = "https://creativecommons.org/licenses/by-sa/3.0/no/deed.en";
+      if (norway && (meta.source !== "wikimedia_commons" ||
+          meta.licenseUrl !== norwayDeed || meta.assetType !== "documentary_photo" ||
+          !text(meta.creator) || !text(meta.credit).includes(text(meta.creator)))) return "";
       const transformation = text(meta?.transformation || meta?.localCopyNote || meta?.note);
       if (!/^bilder\/places\/[a-z0-9_/-]+\.(webp|png|jpe?g)$/i.test(path) || path.includes("..") ||
-          !license || !text(meta?.creator || meta?.author) || !text(meta?.credit) || !transformation) return "";
+          (!license && !norway) || !text(meta?.creator || meta?.author) || !text(meta?.credit) || !transformation) return "";
       let source;
       try {
         const url = new URL(text(meta.sourcePage || meta.source));
         const commons = url.origin === "https://commons.wikimedia.org" && url.pathname.startsWith("/wiki/File:");
         const localHistory = url.origin === "https://lokalhistoriewiki.no" && url.pathname.startsWith("/wiki/Fil:");
         if ((!commons && !localHistory) || url.username || url.password) return "";
+        if (norway && (!commons || url.search || url.hash ||
+            !/^\/wiki\/File:[^/]+\.(?:jpe?g|png|tiff?|webp)$/i.test(decodeURIComponent(url.pathname)))) return "";
         source = url.href;
       } catch { return ""; }
       const illustration = meta.imageKind === "illustration" || meta.source === "history_go_editorial_illustration";
       const disclosure = illustration ? " · Illustrasjon – ikke fotografi" : "";
       const sourceLabel = illustration ? "Fotoreferanse" : "Originalfoto";
-      const licenseUrl = `https://creativecommons.org/licenses/by-sa/${license[1]}/`;
+      const licenseUrl = norway ? norwayDeed : `https://creativecommons.org/licenses/by-sa/${license[1]}/`;
       return `<li class="hg-active-photo-credit"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(meta.credit)}${disclosure} · <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${sourceLabel}</a> · <a href="${licenseUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(meta.license)}</a><p>${escapeHtml(transformation)}</p></li>`;
     }).filter(Boolean);
     return rows.join("");
+  }
+
+  function nbVisibleHeroCredit(place) {
+    const value = v => typeof v === 'string' ? v.trim() : '';
+    const visible = value(place?.popupImage || place?.cardImage || place?.image);
+    const meta = place?.imageMeta;
+    if (!visible || visible !== value(place.image) ||
+        !/^bilder\/places\/[a-z0-9_-]+\.webp$/i.test(visible) ||
+        meta?.source !== 'nasjonalbiblioteket' ||
+        meta?.license !== 'Public domain' ||
+        meta?.assetType !== 'documentary_photo') return null;
+    const source = /^https:\/\/www\.nb\.no\/items\/([a-f0-9]{32})$/.exec(value(meta.sourcePage));
+    if (!source || value(meta.licenseUrl) !== 'https://api.nb.no/catalog/v1/items/' + source[1]) return null;
+    const credit = value(meta.credit), creator = value(meta.creator), transformation = value(meta.transformation);
+    if (!credit || !creator || !credit.includes(creator) || !transformation) return null;
+    return { image:visible, credit, source:source[0], rights:meta.licenseUrl, license:meta.license, transformation };
+  }
+
+  function renderNbHeroCredit(place) {
+    const c=nbVisibleHeroCredit(place);
+    if (!c) return "";
+    return '<li class="hg-active-photo-credit"><strong>Stedsbilde:</strong> '+escapeHtml(c.credit)+
+      ' · <a href="'+escapeHtml(c.source)+'" target="_blank" rel="noopener noreferrer">Originalfoto</a>'+
+      ' · <a href="'+escapeHtml(c.rights)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(c.license)+
+      '</a><p>'+escapeHtml(c.transformation)+'</p></li>';
   }
 
   function renderSources(model, place) {
@@ -328,7 +360,7 @@
     const allowed = new Set(model.curated ? list(model.fagverk?.source_urls).map(text) : []);
     const rows = sourceRows(place).filter((row) => allowed.has(row.url));
     host.innerHTML = rows.map((row) => `<li><a href="${escapeHtml(row.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.label)} ↗</a></li>`).join('');
-    const activePhotoCredits = renderActivePhotoCredits(place);
+    const activePhotoCredits = renderActivePhotoCredits(place) + renderNbHeroCredit(place);
     host.innerHTML += activePhotoCredits;
     section.hidden = rows.length === 0 && !activePhotoCredits;
   }
