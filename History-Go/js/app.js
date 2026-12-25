@@ -32,10 +32,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     await safeRun("loadHGSocialDemoPanel", () => loadScriptOnce("js/social/HGSocialDemoPanel.js"));
     await safeRun("loadHGSocialMatchGraph", () => loadScriptOnce("js/social/HGSocialMatchGraph.js"));
     await safeRun("loadHGSocialMeetSupabaseClient", () => loadScriptOnce("js/social/HGSocialMeetSupabaseClient.js?v=20260913-social-ready1"));
-    await safeRun("loadHGSocialMeetAdapter", () => loadScriptOnce("js/social/HGSocialMeetAdapter.js?v=20260913-place-status1-safety-v887"));
-    await safeRun("loadHGSocialMeetProfileBridge", () => loadScriptOnce("js/social/HGSocialMeetProfileBridge.js?v=20261028-map-motes-optin1"));
+    await safeRun("loadHGSocialMeetAdapter", () => loadScriptOnce("js/social/HGSocialMeetAdapter.js?v=20260913-place-status1-safety-v887-motes-alias1"));
+    await safeRun("loadHGSocialMeetProfileBridge", () => loadScriptOnce("js/social/HGSocialMeetProfileBridge.js?v=20261028-map-motes-optin1-motes-alias1"));
     await safeRun("loadHGSpotmeeting", () => loadScriptOnce("js/social/HGSpotmeeting.js"));
-    await safeRun("loadHGSpotmeetingUI", () => loadScriptOnce("js/social/HGSpotmeetingUI.js?v=20261028-map-motes-optin1-db-recovery1-safety-v887-sendctx-v893"));
+    await safeRun("loadHGSpotmeetingUI", () => loadScriptOnce("js/social/HGSpotmeetingUI.js?v=20261028-map-motes-optin1-db-recovery1-safety-v887-sendctx-v893-send-feedback-v913"));
     await safeRun("loadHGSocialMeetUI", () => loadScriptOnce("js/social/HGSocialMeetUI.js?v=20260912-live-surfaces2-authoritative-inbox2-safety-v887"));
     await safeRun("loadHGSpotmeetingPlaceCardDemo", () => loadScriptOnce("js/social/HGSpotmeetingPlaceCardDemo.js"));
     await safeRun("loadHGSocialMatchGraphPanel", () => loadScriptOnce("js/social/HGSocialMatchGraphPanel.js"));
@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await safeRun("loadNatureUnlockToast", () => loadScriptOnce("js/ui/nature-unlock-toast.js"));
     await safeRun("loadPersonPlaceUnlockToast", () => loadScriptOnce("js/ui/person-place-unlock-toast.js"));
     await safeRun("loadBadgeUnlockToast", () => loadScriptOnce("js/ui/badge-unlock-toast.js"));
-    await safeRun("loadMap", () => loadScriptOnce("js/map.js?v=20261218-compact-overview-badges1-discovery-v7b-map-logos5-measured-labels3-labeltype1-approved-art2-overview2-city-art2-source-stable1-kart04-badges-kart05-art-kart06-spacing-kart08-labels-kart09-hit-kart10-source-style-stable-tier2-glow-valid-favsequence2-marker-image-frame1"));
+    await safeRun("loadMap", () => loadScriptOnce("js/map.js?v=20261218-compact-overview-badges1-discovery-v7b-map-logos5-measured-labels3-labeltype1-approved-art2-overview2-city-art2-source-stable1-kart04-badges-kart05-art-kart06-spacing-kart08-labels-kart09-hit-kart10-source-style-stable-tier2-glow-valid-favsequence2-marker-image-frame1-dot-fallback-v3"));
     await safeRun("loadAhaMusicBridge", () => loadScriptOnce("js/integrations/aha-music.js"));
     await safeRun("loadNearbyPlaceSelector", () => loadScriptOnce("dist/web/nearbyPlaceSelector.js"));
     await safeRun("loadNearbyPlacesList", () => loadScriptOnce("dist/web/nearbyPlacesList.js?v=20261127-mobile1"));
@@ -199,7 +199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // appReady or interfere with map, header, footer or PlaceCard actions.
     await safeRun("loadHomeFavoriteMapPicker", async () => {
       try {
-        await loadScriptOnce("js/ui/home-favorite-map-picker.js?v=20261111-safe-map1-kart10-touch-sequence-v2");
+        await loadScriptOnce("js/ui/home-favorite-map-picker.js?v=20261111-safe-map1-kart10-touch-sequence-v2-dot-fallback-v3");
         window.HGHomeFavoriteMapPicker?.init?.();
       } catch (error) {
         console.warn("[HGHomeFavoriteMapPicker] optional control unavailable", error);
