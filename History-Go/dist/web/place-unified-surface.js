@@ -140,35 +140,59 @@
   var ownerSelector = '[data-hg-place-sheet-owner="chronology"]';
   var text3 = (value) => String(value != null ? value : "").trim();
   var escapeHtml3 = (value) => text3(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-  function mountCanonicalChronology(container, place) {
+  function rowsForPlace(placeId2) {
     var _a;
-    container.querySelectorAll(ownerSelector).forEach((node) => node.remove());
-    const placeId2 = text3(place == null ? void 0 : place.id);
     const articles = ((_a = runtime3.LEKSIKON_BY_PLACE) == null ? void 0 : _a[placeId2]) || [];
     const seen = /* @__PURE__ */ new Set();
-    const rows2 = articles.filter((article) => !text3(article.place_id || article.place) || text3(article.place_id || article.place) === placeId2).flatMap((article) => Array.isArray(article.chronology) ? article.chronology : []).filter((row) => row && typeof row === "object" && !Array.isArray(row)).filter((row) => {
+    return articles.filter((article) => !text3(article.place_id || article.place) || text3(article.place_id || article.place) === placeId2).flatMap((article) => Array.isArray(article.chronology) ? article.chronology : []).filter((row) => row && typeof row === "object" && !Array.isArray(row)).filter((row) => {
       const key = [row.year || row.date || row.period, row.title || row.text || row.event].map(text3).join("|");
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     }).sort((a, b) => (Number(a.year) || 0) - (Number(b.year) || 0));
+  }
+  var displayRow = (row, placeId2) => {
+    var _a, _b;
+    return ((_b = (_a = runtime3.HG_I18N) == null ? void 0 : _a.localizeChronology) == null ? void 0 : _b.call(_a, row, placeId2)) || row;
+  };
+  function mountCanonicalChronology(container, place) {
+    var _a, _b;
+    container.querySelectorAll(ownerSelector).forEach((node) => node.remove());
+    const placeId2 = text3(place == null ? void 0 : place.id);
+    const rows2 = rowsForPlace(placeId2);
     if (!rows2.length) return null;
-    const html = rows2.map((row) => {
+    const displayRows = rows2.map((row) => displayRow(row, placeId2));
+    const translated = displayRows.some((row, i) => row !== rows2[i]);
+    const heading = translated ? ((_b = (_a = runtime3.HG_I18N) == null ? void 0 : _a.t) == null ? void 0 : _b.call(_a, "ui.place.chronology", "Kronologi")) || "Kronologi" : "Kronologi";
+    const html = displayRows.map((row, index) => {
+      var _a2, _b2;
+      const sourceLabel = row !== rows2[index] ? ((_b2 = (_a2 = runtime3.HG_I18N) == null ? void 0 : _a2.t) == null ? void 0 : _b2.call(_a2, "ui.place.chronologySource", "Kilde")) || "Kilde" : "Kilde";
       const title = text3(row.title || row.text || row.event);
       const summary = text3(row.summary || row.description || row.desc || row.text);
       const sources = Array.isArray(row.sources) ? row.sources : [];
       const links = sources.map((source) => {
-        const item = typeof source === "string" ? { url: source, title: "Kilde" } : source;
+        const item = typeof source === "string" ? { url: source, title: sourceLabel } : source;
         const url = text3(item == null ? void 0 : item.url);
         if (!/^https:\/\//.test(url)) return "";
-        return `<a href="${escapeHtml3(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml3(item.title || "Kilde")} \u2197</a>`;
+        return `<a href="${escapeHtml3(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml3(item.title || sourceLabel)} \u2197</a>`;
       }).filter(Boolean).join(" \xB7 ");
       return `<article class="hg-place-timeline-item"><span class="hg-place-timeline-marker" aria-hidden="true"></span><div class="hg-place-timeline-copy"><span class="hg-place-timeline-period">${escapeHtml3(row.period || row.year || row.date)}</span><strong>${escapeHtml3(title)}</strong>${summary && summary !== title ? `<p>${escapeHtml3(summary)}</p>` : ""}${links ? `<p>${links}</p>` : ""}</div></article>`;
     }).join("");
     container.hidden = false;
-    container.insertAdjacentHTML("beforeend", `<section class="hg-section hg-place-section hg-place-history-section" data-hg-place-sheet-owner="chronology"><h3>Kronologi</h3><div class="hg-place-timeline">${html}</div></section>`);
+    container.insertAdjacentHTML("beforeend", `<section class="hg-section hg-place-section hg-place-history-section" data-hg-place-sheet-owner="chronology" data-chronology-localized="${translated ? "1" : "0"}"><h3>${escapeHtml3(heading)}</h3><div class="hg-place-timeline">${html}</div></section>`);
     return container.querySelector(ownerSelector);
   }
+  runtime3.addEventListener("hg:langchange", () => {
+    var _a;
+    const shell4 = document.querySelector('#placeCard [data-hg-place-sheet-shell="1"]');
+    const slot2 = shell4 == null ? void 0 : shell4.querySelector("[data-hg-place-sheet-history]");
+    const owner = slot2 == null ? void 0 : slot2.querySelector(ownerSelector);
+    const id = text3(shell4 == null ? void 0 : shell4.dataset.placeId);
+    if (!id || !slot2 || slot2.hidden || !owner) return;
+    if (owner.dataset.chronologyLocalized === "1" || rowsForPlace(id).some((row) => displayRow(row, id) !== row)) {
+      (_a = mountCanonicalChronology(slot2, { id })) == null ? void 0 : _a.classList.add("pc-sheet-canonical-history");
+    }
+  });
 
   // js/ui/place-sheet/sections/stories.ts
   var runtime4 = window;
@@ -216,9 +240,12 @@
     }
   }
   function renderCanonicalStoriesHtml(stories) {
+    var _a, _b;
     const rows2 = Array.isArray(stories) ? stories : [];
     if (!rows2.length) return "";
-    const items = rows2.map((story) => {
+    const items = rows2.map((source) => {
+      var _a2, _b2;
+      const story = ((_b2 = (_a2 = runtime4.HG_I18N) == null ? void 0 : _a2.localizeStory) == null ? void 0 : _b2.call(_a2, source)) || source;
       const fullStory = text4(story == null ? void 0 : story.story);
       const summary = text4(story == null ? void 0 : story.summary);
       const hasBoth = Boolean(fullStory && summary && summary !== fullStory);
@@ -231,9 +258,9 @@
       ].filter(Boolean);
       const tags = Array.isArray(story == null ? void 0 : story.tags) ? story.tags.map(text4).filter(Boolean) : [];
       const sources = Array.isArray(story == null ? void 0 : story.sources) ? story.sources.slice(0, 3) : [];
-      const sourceLinks = sources.map((source) => {
-        const url = safeHttpUrl(source == null ? void 0 : source.url);
-        const title = text4((source == null ? void 0 : source.title) || (source == null ? void 0 : source.author) || (source == null ? void 0 : source.url));
+      const sourceLinks = sources.map((source2) => {
+        const url = safeHttpUrl(source2 == null ? void 0 : source2.url);
+        const title = text4((source2 == null ? void 0 : source2.title) || (source2 == null ? void 0 : source2.author) || (source2 == null ? void 0 : source2.url));
         if (!title && !url) return "";
         return url ? `<a href="${escapeHtml4(url)}" target="_blank" rel="noopener" class="pc-story-source">${escapeHtml4(title || url)}</a>` : `<span class="pc-story-source">${escapeHtml4(title)}</span>`;
       }).filter(Boolean).join(" \xB7 ");
@@ -253,7 +280,7 @@
     }).join("");
     return `
     <section class="hg-section hg-section-stories" data-hg-place-sheet-owner="stories">
-      <h3>Fortellinger</h3>
+      <h3>${escapeHtml4(((_b = (_a = runtime4.HG_I18N) == null ? void 0 : _a.t) == null ? void 0 : _b.call(_a, "ui.nav.stories", "Fortellinger")) || "Fortellinger")}</h3>
       <div class="pc-stories-list">${items}</div>
     </section>
   `;
@@ -289,6 +316,15 @@
     bindRelatedTargets(container);
     return container.querySelector('[data-hg-place-sheet-owner="stories"]');
   }
+  runtime4.addEventListener("hg:langchange", () => {
+    var _a;
+    const shell4 = document.querySelector('#placeCard [data-hg-place-sheet-shell="1"]');
+    const slot2 = shell4 == null ? void 0 : shell4.querySelector("[data-hg-place-sheet-stories]");
+    const id = text4(shell4 == null ? void 0 : shell4.dataset.placeId);
+    if (id && slot2 && !slot2.hidden && slot2.querySelector('[data-hg-place-sheet-owner="stories"]')) {
+      (_a = mountCanonicalStories(slot2, { id })) == null ? void 0 : _a.classList.add("pc-sheet-canonical-stories");
+    }
+  });
   var storiesApi = {
     forPlace: canonicalStoriesForPlace,
     renderHtml: renderCanonicalStoriesHtml,
@@ -684,12 +720,18 @@
     if (!id) return [];
     return uniqueBy(list2(items).filter((item) => list2(item == null ? void 0 : item.place_ids).map(text8).includes(id) && isOpenReading(item))).sort((a, b) => sortYear(b) - sortYear(a));
   }
+  function readingLabel(key, fallback) {
+    var _a, _b;
+    return ((_b = (_a = runtime8.HG_I18N) == null ? void 0 : _a.t) == null ? void 0 : _b.call(_a, key, fallback)) || fallback;
+  }
   function readingCards(rows2) {
-    return `<div class="hg-place-reading-list pc-sheet-reading-list">${rows2.map((item) => {
+    return `<div class="hg-place-reading-list pc-sheet-reading-list">${rows2.map((source) => {
+      var _a, _b;
+      const item = ((_b = (_a = runtime8.HG_I18N) == null ? void 0 : _a.localizeReading) == null ? void 0 : _b.call(_a, source)) || source;
       const url = safeHttpsUrl3(item == null ? void 0 : item.url);
       const meta = [item == null ? void 0 : item.author, item == null ? void 0 : item.publication, (item == null ? void 0 : item.year) || (item == null ? void 0 : item.date), item == null ? void 0 : item.type].map(text8).filter(Boolean).join(" \xB7 ");
       const relevance = text8(item == null ? void 0 : item.relevance);
-      return `<article class="hg-place-reading-card pc-sheet-reading-card"><strong>${escapeHtml7((item == null ? void 0 : item.title) || "Uten tittel")}</strong>${meta ? `<span>${escapeHtml7(meta)}</span>` : ""}${relevance ? `<p>${escapeHtml7(relevance)}</p>` : ""}${url ? `<a href="${escapeHtml7(url)}" target="_blank" rel="noopener noreferrer">Les teksten \u2197</a>` : ""}</article>`;
+      return `<article class="hg-place-reading-card pc-sheet-reading-card"><strong>${escapeHtml7((item == null ? void 0 : item.title) || readingLabel("ui.reading.untitled", "Uten tittel"))}</strong>${meta ? `<span>${escapeHtml7(meta)}</span>` : ""}${relevance ? `<p>${escapeHtml7(relevance)}</p>` : ""}${url ? `<a href="${escapeHtml7(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml7(readingLabel("ui.reading.openText", "Les teksten \u2197"))}</a>` : ""}</article>`;
     }).join("")}</div>`;
   }
   function renderReadingContentHtml(items, placeId2) {
@@ -701,7 +743,7 @@
     if (!content) return "";
     return `
     <section class="hg-section hg-place-reading-section pc-sheet-canonical-reading" data-hg-place-sheet-owner="reading">
-      <h3>Lesespor</h3>
+      <h3>${escapeHtml7(readingLabel("ui.nav.readingTracks", "Lesespor"))}</h3>
       ${content}
     </section>
   `;
@@ -798,6 +840,12 @@
   }
   ensureStylesheet();
   runtime8.addEventListener("hg:place-unified-ready", onUnifiedReady2);
+  runtime8.addEventListener("hg:langchange", () => {
+    const shell4 = document.querySelector('#placeCard [data-hg-place-sheet-shell="1"]');
+    const slot2 = shell4 == null ? void 0 : shell4.querySelector("[data-hg-place-sheet-reading]");
+    const id = text8(shell4 == null ? void 0 : shell4.dataset.placeId);
+    if (id && (slot2 == null ? void 0 : slot2.dataset.placeId) === id && !slot2.hidden) void hydrateUnifiedReading(id);
+  });
   var readingApi = {
     filterForPlace: filterReadingForPlace,
     renderContentHtml: renderReadingContentHtml,

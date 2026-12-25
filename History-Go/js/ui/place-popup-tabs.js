@@ -6,6 +6,8 @@
 
   const INSTALL_FLAG = "__HG_PLACE_POPUP_TABS_INSTALLED__";
   const DECORATED_ATTR = "data-hg-place-tabs";
+  const readingByPopup = new WeakMap();
+  const chronologyByPopup = new WeakMap();
   const TAB_DEFS = Object.freeze([
     ["about", "Om"],
     ["history", "Historie"],
@@ -192,11 +194,12 @@
     ].join("");
   }
 
-  function renderTimeline(rows) {
+  function renderTimeline(rows, placeId) {
     const normalized = uniqueBy(list(rows).filter(Boolean), row => [row?.date, row?.year, row?.period, row?.desc].map(text).join("|"))
       .sort((a, b) => (Number(a?.year || String(a?.date || "").slice(0, 4)) || 0) - (Number(b?.year || String(b?.date || "").slice(0, 4)) || 0));
     if (!normalized.length) return "";
-    return `<div class="hg-place-tab-timeline">${normalized.map(row => {
+    return `<div class="hg-place-tab-timeline">${normalized.map(source => {
+      const row = global.HG_I18N?.localizeChronology?.(source, placeId) || source;
       const when = text(row?.date || row?.year || row?.period || "Tidslag");
       const title = text(row?.title || row?.label || (row?.period !== when ? row?.period : ""));
       const desc = text(row?.desc || row?.summary || row?.description);
@@ -204,11 +207,21 @@
     }).join("")}</div>`;
   }
 
+  function chronologyLocalized(rows, placeId) {
+    return rows.some(row => row && global.HG_I18N?.localizeChronology && global.HG_I18N.localizeChronology(row, placeId) !== row);
+  }
+
+  function renderTimelineSection(rows, placeId) {
+    const title = chronologyLocalized(rows, placeId) ? global.HG_I18N?.t?.("ui.place.timeline", "Tidslinje") || "Tidslinje" : "Tidslinje";
+    return section(title, renderTimeline(rows, placeId));
+  }
+
   function renderStories(stories, legacyStories) {
     const canonical = list(stories);
     const canonicalTitles = new Set(canonical.map(story => text(story?.title || story?.name).toLowerCase()).filter(Boolean));
     const legacy = list(legacyStories).filter(story => !canonicalTitles.has(text(story?.title || story?.name).toLowerCase()));
-    const canonicalHtml = canonical.length ? `<div class="hg-place-story-list">${canonical.map(story => {
+    const canonicalHtml = canonical.length ? `<div class="hg-place-story-list">${canonical.map(source => {
+      const story = global.HG_I18N?.localizeStory?.(source) || source;
       const meta = [story?.type, story?.year].map(text).filter(Boolean).join(" · ");
       const summary = text(story?.summary || story?.story);
       return `<article class="hg-place-story-card"><strong>${esc(story?.title || story?.name || story?.id || "Fortelling")}</strong>${meta ? `<span>${esc(meta)}</span>` : ""}${summary ? `<p>${esc(summary)}</p>` : ""}</article>`;
@@ -289,12 +302,13 @@
       const access = [item?.access, item?.access_note, item?.note].map(value => text(value).toLowerCase()).join(" ");
       return !["paywall", "subscription", "subscriber", "abonnement", "betalingsmur", "krever abonnement"].some(term => access.includes(term));
     }), item => text(item?.id) || [item?.title, item?.author, item?.publication, item?.year || item?.date].map(text).join("|"));
-    if (!rows.length) return `<div class="hg-place-tab-empty">Ingen åpne Lesespor for dette stedet ennå.</div>`;
+    if (!rows.length) return `<div class="hg-place-tab-empty">${esc(global.HG_I18N?.t?.("ui.reading.empty", "Ingen åpne Lesespor for dette stedet ennå.") || "Ingen åpne Lesespor for dette stedet ennå.")}</div>`;
     rows.sort((a, b) => (Number(b?.year || String(b?.date || "").slice(0, 4)) || 0) - (Number(a?.year || String(a?.date || "").slice(0, 4)) || 0));
-    return `<div class="hg-place-reading-list">${rows.map(item => {
+    return `<div class="hg-place-reading-list">${rows.map(source => {
+      const item = global.HG_I18N?.localizeReading?.(source) || source;
       const url = safeHttpsUrl(item?.url);
       const meta = [item?.author, item?.publication, item?.year || item?.date, item?.type].map(text).filter(Boolean).join(" · ");
-      return `<article class="hg-place-reading-card"><strong>${esc(item?.title || "Uten tittel")}</strong>${meta ? `<span>${esc(meta)}</span>` : ""}${item?.relevance ? `<p>${esc(item.relevance)}</p>` : ""}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Les teksten ↗</a>` : ""}</article>`;
+      return `<article class="hg-place-reading-card"><strong>${esc(item?.title || global.HG_I18N?.t?.("ui.reading.untitled", "Uten tittel") || "Uten tittel")}</strong>${meta ? `<span>${esc(meta)}</span>` : ""}${item?.relevance ? `<p>${esc(item.relevance)}</p>` : ""}${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(global.HG_I18N?.t?.("ui.reading.openText", "Les teksten ↗") || "Les teksten ↗")}</a>` : ""}</article>`;
     }).join("")}</div>`;
   }
 
@@ -507,8 +521,12 @@
     });
 
     append(tabs.panels.about, renderAbout(main, place?.popupDesc || place?.description || place?.desc), "leksikon-about");
-    const timeline = renderTimeline([...list(main?.chronology), ...extras.flatMap(article => list(article?.chronology))]);
-    if (timeline) append(tabs.panels.history, section("Tidslinje", timeline), "chronology");
+    const chronologyRows = [...list(main?.chronology), ...extras.flatMap(article => list(article?.chronology))];
+    const timeline = renderTimelineSection(chronologyRows, placeId);
+    if (timeline) {
+      append(tabs.panels.history, timeline, "chronology");
+      chronologyByPopup.set(popup, { panel: tabs.panels.history, rows: chronologyRows, placeId, localized: chronologyLocalized(chronologyRows, placeId) });
+    }
     if (buckets.history.length) append(tabs.panels.history, section("Historie og bruksspor", cards(buckets.history)), "history-articles");
     const events = [...list(main?.events?.politics_society), ...buckets.events];
     if (events.length) append(tabs.panels.history, section("Hendelser og samfunn", cards(events)), "events");
@@ -534,6 +552,7 @@
       append(tabs.panels.news, renderNews(buckets.historical_news, buckets.news_notes), "news");
     }
     append(tabs.panels.reading, renderLesespor(lesespor, placeId), "reading");
+    readingByPopup.set(popup, { panel: tabs.panels.reading, items: lesespor, placeId });
     const hasExistingSourceProfile = Boolean(tabs.panels.sources.querySelector(".hg-place-sources-section"));
     append(tabs.panels.sources, renderSources(place, visibleArticles, !hasExistingSourceProfile), "sources");
     append(tabs.panels.more, renderMore(main, buckets.objects, language), "more");
@@ -597,6 +616,21 @@
     global[INSTALL_FLAG] = true;
     return true;
   }
+
+  global.addEventListener?.("hg:langchange", () => {
+    for (const popup of document.querySelectorAll(".hg-popup.place-popup-v2")) {
+      const chronology = chronologyByPopup.get(popup);
+      const timelineHolder = chronology?.panel?.querySelector('[data-generated="chronology"]');
+      if (timelineHolder?.isConnected) {
+        const localized = chronologyLocalized(chronology.rows, chronology.placeId);
+        if (localized || chronology.localized) timelineHolder.innerHTML = renderTimelineSection(chronology.rows, chronology.placeId);
+        chronology.localized = localized;
+      }
+      const reading = readingByPopup.get(popup);
+      const holder = reading?.panel?.querySelector('[data-generated="reading"]');
+      if (holder?.isConnected) holder.innerHTML = renderLesespor(reading.items, reading.placeId);
+    }
+  });
 
   if (!install()) {
     let attempts = 0;
