@@ -38,8 +38,17 @@
   let currentLanguageDict = null;
   let currentStoryDict = null;
   let currentChronologyDict = null;
+  let currentLeksikonDict = null;
   let currentPersonDict = null;
   let currentNatureDict = null;
+  let currentPlaceDetailsDict = null;
+  let currentPlaceMediaDict = null;
+  let placeMediaModule = null;
+  const placeMediaModuleUrl = "./i18n/place-media-labels.mjs?v=20261225-criciuma-media-pt1";
+  // Keep the helper available for restoring an already localized display
+  // copy on NB/other locale switches, but never fetch its PT pack for them.
+  let placeDetailsHelper = null;
+  const placeDetailsModuleUrl = "./i18n/place-details.mjs?v=20261225-criciuma-details-pt2";
   let i18nObserver = null;
   let i18nApplying = false;
   let i18nApplyQueued = false;
@@ -104,6 +113,50 @@
     }
   }
 
+
+  // Optional, source-bound place presentation fields. The shared helper
+  // checks complete roots and only changes explicitly allowed display paths.
+  async function loadPlaceDetailsTranslations(lang) {
+    if (lang !== "pt") return null;
+    try {
+      const [helper, data] = await Promise.all([
+        import(placeDetailsModuleUrl),
+        loadContentJson("place-details", lang)
+      ]);
+      if (typeof helper.localizePlaceDetails !== "function" ||
+          data?.version !== 1 || data.language !== lang || data.locale !== "pt-BR" ||
+          !data.entries || typeof data.entries !== "object") return null;
+      placeDetailsHelper = helper.localizePlaceDetails;
+      return data;
+    } catch { return null; }
+  }
+
+  // Media labels are separate, optional renderer strings. Never replace image
+  // metadata, source links or licenses in the localized Place data model.
+  async function loadPlaceMediaTranslations(lang) {
+    if (lang !== "pt") return null;
+    try {
+      const [helper, data] = await Promise.all([
+        import(placeMediaModuleUrl),
+        loadContentJson("place-media", lang)
+      ]);
+      if (typeof helper.mediaLabel !== "function" || typeof helper.hasMediaLabels !== "function" ||
+          data?.version !== 1 || data.language !== lang || data.scope !== "criciuma_place_media_labels" ||
+          !data.entries || typeof data.entries !== "object") return null;
+      placeMediaModule = helper;
+      return data;
+    } catch { return null; }
+  }
+
+  function localizeMediaLabel(place, asset, field) {
+    if (asset !== "image" && asset !== "frontImage") return undefined;
+    return placeMediaModule?.mediaLabel(place, asset, field, currentLang, currentPlaceMediaDict)
+      ?? place?.[asset + "Meta"]?.[field];
+  }
+
+  function hasMediaLabels(place) {
+    return placeMediaModule?.hasMediaLabels(place, currentLang, currentPlaceMediaDict) === true;
+  }
 
   // Quiz translations are display-only and bound to the reviewed Norwegian source.
   async function loadQuizTranslations(lang) {
@@ -185,6 +238,61 @@
 
   function sameStoryValue(a, b) {
     return JSON.stringify(stableStoryValue(a)) === JSON.stringify(stableStoryValue(b));
+  }
+
+  // Optional article-only translation: the full runtime source row must match.
+  // The approved text paths are the only mutable fields in the display copy.
+  async function loadLeksikonTranslations(lang) {
+    if (lang !== "pt") return null;
+    try {
+      const data = await loadContentJson("leksikon", lang);
+      return data?.version === 1 && data.language === lang && data.locale === "pt-BR" &&
+        data.entries && typeof data.entries === "object" ? data : null;
+    } catch { return null; }
+  }
+
+  const leksikonTextPaths = new Set([
+    "title", "popupDesc", "wikiText", "wikiText.#", "summary", "summary.one_liner",
+    "summary.themes.#", "summary.tone.#", "facts.#.label", "facts.#.desc",
+    "facts.#.sources.#", "sources.#.title", "built_environment.materials.#",
+    "built_environment.style.#", "built_environment.original_function",
+    "built_environment.current_function", "built_environment.changes.#",
+    "stories.#.title", "stories.#.one_liner", "stories.#.sources.#",
+    "interpretation.what_to_notice.#", "interpretation.why_it_matters.#",
+    "interpretation.counterpoints.#"
+  ]);
+
+  function localizeLeksikon(article, placeId) {
+    if (!article || currentLeksikonDict?.language !== currentLang || typeof placeId !== "string" ||
+        !placeId.startsWith("criciuma_") || article.place_id !== placeId ||
+        !Object.prototype.hasOwnProperty.call(currentLeksikonDict.entries, placeId)) return article;
+    const entry = currentLeksikonDict.entries[placeId];
+    if (!entry?.source || !sameStoryValue(article, entry.source) ||
+        !Array.isArray(entry.edits) || !entry.edits.length || entry.editCount !== entry.edits.length) return article;
+    const seen = new Set();
+    const numbers = text => (text.match(/[0-9]+(?:[.,][0-9]+)?/g) || []).sort();
+    const view = clonePlaceI18nValue(article);
+    for (const edit of entry.edits) {
+      const path = edit?.path;
+      if (!Array.isArray(path) || !path.length ||
+          !path.every(k => typeof k === "string" ? /^[A-Za-z_]+$/.test(k) : Number.isSafeInteger(k) && k >= 0) ||
+          !leksikonTextPaths.has(path.map(k => typeof k === "number" ? "#" : k).join(".")) ||
+          typeof edit.text !== "string" || !edit.text.trim()) return article;
+      const key = JSON.stringify(path);
+      if (seen.has(key)) return article;
+      seen.add(key);
+      let source = article, output = view;
+      for (const segment of path.slice(0, -1)) {
+        if (!source || typeof source !== "object" || !Object.prototype.hasOwnProperty.call(source, segment)) return article;
+        source = source[segment];
+        output = output[segment];
+      }
+      const last = path[path.length - 1];
+      if (!source || typeof source !== "object" || !Object.prototype.hasOwnProperty.call(source, last) ||
+          typeof source[last] !== "string" || !sameStoryValue(numbers(source[last]), numbers(edit.text))) return article;
+      output[last] = edit.text;
+    }
+    return view;
   }
 
   // Display-only chronology: each translation belongs to the exact place and
@@ -410,8 +518,11 @@
     currentLanguageDict = await loadLanguageTranslations(normalized);
     currentStoryDict = await loadStoryTranslations(normalized);
     currentChronologyDict = await loadChronologyTranslations(normalized);
+    currentLeksikonDict = await loadLeksikonTranslations(normalized);
     currentPersonDict = await loadPersonTranslations(normalized);
     currentNatureDict = await loadNatureTranslations(normalized);
+    currentPlaceDetailsDict = await loadPlaceDetailsTranslations(normalized);
+    currentPlaceMediaDict = await loadPlaceMediaTranslations(normalized);
 
     if (normalized === HG_FALLBACK_LANG) {
       currentDict = fallbackDict;
@@ -663,7 +774,12 @@
 
     const tr = currentPlaceDict && currentPlaceDict[id];
     const original = getOriginalPlaceText(place, tr);
-    const out = attachOriginalPlaceText({ ...place }, original);
+    // Detail localization may carry its own non-enumerable provenance.
+    // Do not spread that fresh view again and lose the canonical roots.
+    const detailView = placeDetailsHelper
+      ? placeDetailsHelper(place, currentLang, currentPlaceDetailsDict)
+      : place;
+    const out = attachOriginalPlaceText(detailView === place ? { ...place } : detailView, original);
 
     if (!tr || typeof tr !== "object") {
       return applyOriginalPlaceText(out, original);
@@ -884,6 +1000,8 @@
     load,
     localizePlace,
     localizePlaces,
+    localizeMediaLabel,
+    hasMediaLabels,
     localizeQuizQuestion,
     localizeQuizCard,
     localizeQuizSetTitle,
@@ -892,6 +1010,7 @@
     localizeLanguageTitle,
     localizeStory,
     localizeChronology,
+    localizeLeksikon,
     localizePerson,
     localizeNature,
     supportedLangs: HG_SUPPORTED_LANGS,
