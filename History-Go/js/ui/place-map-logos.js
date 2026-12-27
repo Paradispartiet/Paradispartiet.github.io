@@ -55,8 +55,8 @@
         || !card.classList.contains("is-unified-place")
         || !card.classList.contains("is-place-sheet-direct")
         || !shell || shell.dataset.placeId !== id || !hero || !shell.contains(hero)) return null;
-    // Use the original title cluster, not a below-photo illustration or a
-    // second sticky heading. CSS keeps this corner outside the moving text.
+    // Reuse the existing top-right title cluster, beside the live Badges control.
+    // No duplicated heading or below-About fallback; CSS offsets the sticky crop.
     const row = hero.querySelector(".pc-title-row");
     if (!row || !shell.contains(row)) return null;
     return { id, row };
@@ -65,7 +65,7 @@
     const place = current();
     if (!place) { clear(); failedKey = ""; return; }
     const entry = get(place.id);
-    if (!entry) { clear(); return; }
+    if (!entry) { clear(); failedKey = ""; return; }
     const key = place.id + "\n" + entry.src;
     if (failedKey === key) { clear(); return; }
     if (activeKey === key && image && image.parentElement === place.row) return;
@@ -79,7 +79,7 @@
     node.decoding = "async";
     node.draggable = false;
     node.addEventListener("load", () => {
-      if (image === node && current()?.id === place.id && activeKey === key) node.hidden = false;
+      if (image === node && current()?.id === place.id && current()?.row === place.row && activeKey === key) node.hidden = false;
     }, { once: true });
     node.addEventListener("error", () => {
       if (image === node && activeKey === key) { failedKey = key; clear(); }
@@ -100,7 +100,7 @@
   }
   new MutationObserver(schedule).observe(card, {
     subtree: true, childList: true, attributes: true,
-    attributeFilter: ["data-current-place-id", "data-place-id", "aria-hidden", "class"]
+    attributeFilter: ["data-current-place-id", "data-place-id", "aria-hidden", "class", "hidden"]
   });
   window.addEventListener("hg:place-unified-ready", schedule);
   window.addEventListener("hg:place-selected", schedule);
