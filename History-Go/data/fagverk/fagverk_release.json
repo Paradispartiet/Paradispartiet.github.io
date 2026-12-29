@@ -11,7 +11,7 @@
     "schema": "history_go_fagverk_registry_v1",
     "version": "3.17.15",
     "updated_at": "2026-10-28",
-    "content_sha256": "dfbbf07c3c2cfba21675b79bce214226052e74a57e2c2ee3869659aa93409ff7"
+    "content_sha256": "dad10baef3834f610542bab9fd6bf2a2756f2d3eed84d8480c49df792c4374de"
   },
   "subject_inventory": {
     "path": "data/fagverk/subject_inventory.json",
@@ -27,7 +27,7 @@
     "schema": null,
     "version": null,
     "updated_at": null,
-    "content_sha256": "e3f43341857eeaa6dd74490d87cf242f999f9f4b706320a052d065592fbb4034"
+    "content_sha256": "61502c605e3f630d8cf9236493686c2e250248edee426d01a0a13d735cfdc81d"
   },
   "summary": {
     "subject_count": 20,
@@ -36,9 +36,9 @@
     "chapter_subject_count": 18,
     "chapter_count": 191,
     "module_file_count": 497,
-    "package_file_count": 612,
+    "package_file_count": 639,
     "chapter_referenced_file_count": 935,
-    "referenced_file_count": 1476,
+    "referenced_file_count": 1503,
     "missing_file_count": 0,
     "optional_gap_count": 1
   },
@@ -3136,9 +3136,9 @@
         "version"
       ],
       "missing_manifest_fields": [],
-      "package_file_count": 188,
+      "package_file_count": 212,
       "required_package_file_count": 4,
-      "optional_package_file_count": 184,
+      "optional_package_file_count": 208,
       "package_files": [
         {
           "path": "data/fag/historie/case_requirements_historie_canonical_v1.json",
@@ -3537,6 +3537,18 @@
           "content_sha256": "2fdf15d19d96019286a148ca045f8c0e180fa8d1e9e13647e52278e73854f405"
         },
         {
+          "path": "data/quiz/historie/fjaera_kapell_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.fjaera_kapell.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "da31017b7b10773c189fe7c224726b0e42a8637e8a1b050aef964217248a3be9"
+        },
+        {
           "path": "data/quiz/historie/forsvarsmuseet_sets.json",
           "required": false,
           "fields": [
@@ -3573,6 +3585,18 @@
           "content_sha256": "631d0fcaa02bb2e84372d50cdfac065d998fa6d2452516338851c37dd1c8274f"
         },
         {
+          "path": "data/quiz/historie/gamle_hvam_museum_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.gamle_hvam_museum.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "ed2a2a328925f68b82c5f913646a76daef6ff795b605a4df6d9031eb6ee0abbd"
+        },
+        {
           "path": "data/quiz/historie/gamle_radhus_sets.json",
           "required": false,
           "fields": [
@@ -3595,6 +3619,18 @@
           ],
           "exists": true,
           "content_sha256": "0e528a8bc6de78a260b98edfe5e8b354c24dbdf486dd3c975825e9320954d5d4"
+        },
+        {
+          "path": "data/quiz/historie/gjerde_kyrkje_etne_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.gjerde_kyrkje_etne.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "0b756dd2c46cd2c61d9f015b8bd56f5abfb467ddea2ede8a60564216a6f8c52f"
         },
         {
           "path": "data/quiz/historie/grindheim_runestein_sets.json",
@@ -3753,6 +3789,18 @@
           "content_sha256": "b6146c696c72c348a56254c3208ffc7685ecd87dfdd2ee92bb56b684a392110a"
         },
         {
+          "path": "data/quiz/historie/nannestad_bygdemuseum_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.nannestad_bygdemuseum.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "084df91e188c9d01d17aa08ccac2ba951d5af55eece1b257a7c76d6ee5d4c785"
+        },
+        {
           "path": "data/quiz/historie/nobels_fredssenter_sets.json",
           "required": false,
           "fields": [
@@ -3837,6 +3885,18 @@
           "content_sha256": "d7c5988286a38aec9f5a7e3432f31ce018b29e00511bd45995bd67f4e6d0d9a9"
         },
         {
+          "path": "data/quiz/historie/raknehaugen_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.raknehaugen.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "2c6cb078bcc468a6d55b1bc17c96148201e9237aa70f0a0ced5d4b5ee9c6eb71"
+        },
+        {
           "path": "data/quiz/historie/sagene_folkebad_sets.json",
           "required": false,
           "fields": [
@@ -3861,6 +3921,30 @@
           "content_sha256": "0748de44f180abf3325c26a590dc91741059e64b42bf8305af62cfa57db0d2c9"
         },
         {
+          "path": "data/quiz/historie/saxegarden_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.saxegarden.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "0588db8427a40c6548f0978a0e7f9cb69492f02fb078e2225b52ecf4d5684e5c"
+        },
+        {
+          "path": "data/quiz/historie/skanevik_kyrkjestad_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.skanevik_kyrkjestad.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "e8ccf7f21dd2f3ee78214a7e6d307f31dc6d4cd3db9b552766c0fd9793813dfe"
+        },
+        {
           "path": "data/quiz/historie/stattholdergarden_sets.json",
           "required": false,
           "fields": [
@@ -3883,6 +3967,18 @@
           ],
           "exists": true,
           "content_sha256": "3aad812bb7f8f967aeb92d648e363c2ebff740c592f8902d5ca26cb54daf8e8c"
+        },
+        {
+          "path": "data/quiz/historie/ullensaker_kirke_kirkested_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.ullensaker_kirke_kirkested.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "c3cdb228ae8b0160d24f95dcfaae20798aa6176d69d242dcf7fff5aef9e8d704"
         },
         {
           "path": "data/quiz/historie/valerenga_kirke_sets.json",
@@ -4221,6 +4317,18 @@
           "content_sha256": "755566f90b1a459c5b551c7b79a5d782feaa2b0ca7274989ceac9cca309ec74e"
         },
         {
+          "path": "data/quiz/production_briefs/historie/fjaera_kapell.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.fjaera_kapell.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "155d77cd45c1d7ef854d822abf6edcb72c0ea36d99b1b9573fd8b39ee6284f42"
+        },
+        {
           "path": "data/quiz/production_briefs/historie/forsvarsmuseet.json",
           "required": false,
           "fields": [
@@ -4257,6 +4365,18 @@
           "content_sha256": "3ba29615082b553e51e80c47374e3e69c143510b2a6898acb50270e4de679a00"
         },
         {
+          "path": "data/quiz/production_briefs/historie/gamle_hvam_museum.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.gamle_hvam_museum.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "c92dcb223c7b08e8f306cf2ef496315fc3620e91fe1574f538d18778d021bd24"
+        },
+        {
           "path": "data/quiz/production_briefs/historie/gamle_radhus.json",
           "required": false,
           "fields": [
@@ -4279,6 +4399,18 @@
           ],
           "exists": true,
           "content_sha256": "3d37cc88742f35addf9c395187177fef23fea772751a89f9c5e5c5c5a51289b8"
+        },
+        {
+          "path": "data/quiz/production_briefs/historie/gjerde_kyrkje_etne.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.gjerde_kyrkje_etne.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "751bc2529f252bf272a73422c7e2c90e03f114f69b2e92488a216551697e46da"
         },
         {
           "path": "data/quiz/production_briefs/historie/grindheim_runestein.json",
@@ -4437,6 +4569,18 @@
           "content_sha256": "c491f43043d0e4a47ba1bc0ee24a59ceb9f3af180851507acc500112ca912f11"
         },
         {
+          "path": "data/quiz/production_briefs/historie/nannestad_bygdemuseum.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.nannestad_bygdemuseum.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "b0a06e94a0a8ed6a70fcfed8f4cdfc29555a1b242137158a0f4cac54102f26d5"
+        },
+        {
           "path": "data/quiz/production_briefs/historie/nobels_fredssenter.json",
           "required": false,
           "fields": [
@@ -4521,6 +4665,18 @@
           "content_sha256": "7d552df173bedb3a2a62e49efa066448f32849933a7063b2434098f0b910c18b"
         },
         {
+          "path": "data/quiz/production_briefs/historie/raknehaugen.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.raknehaugen.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "ff818dd838d9493f3fd0732d780fc95a043b7d4f709e9c7c398647f8f880d835"
+        },
+        {
           "path": "data/quiz/production_briefs/historie/sagene_folkebad.json",
           "required": false,
           "fields": [
@@ -4545,6 +4701,30 @@
           "content_sha256": "ed10814e822651ca9d3f74280cc312bf77bae32fd2b1e6468b790d5cfb468d06"
         },
         {
+          "path": "data/quiz/production_briefs/historie/saxegarden.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.saxegarden.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "aaae0b6c0029111c610ccc45c1bb7de65c59885ea969f0a35dd7732184e31316"
+        },
+        {
+          "path": "data/quiz/production_briefs/historie/skanevik_kyrkjestad.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.skanevik_kyrkjestad.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "23934131f9e84370b30ea71a38b1edd07645017130cacb726ff90f9d0b0274f9"
+        },
+        {
           "path": "data/quiz/production_briefs/historie/stattholdergarden.json",
           "required": false,
           "fields": [
@@ -4567,6 +4747,18 @@
           ],
           "exists": true,
           "content_sha256": "cbea2ac87e0b0624630c1053447a25f6e609778fc57bbcb2bef695917b3aaa05"
+        },
+        {
+          "path": "data/quiz/production_briefs/historie/ullensaker_kirke_kirkested.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.ullensaker_kirke_kirkested.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "9c53b3656531e0bc3ea9bf0a99c438e62acfca5eb682318cd01a2a91e1ed7046"
         },
         {
           "path": "data/quiz/production_briefs/historie/valerenga_kirke.json",
@@ -4905,6 +5097,18 @@
           "content_sha256": "8ce17efbb290a18e0021c4e00c1505df9ccfd4d1e05e4b27cf5aec2c70fbc686"
         },
         {
+          "path": "data/quiz/production_context/historie/fjaera_kapell.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.fjaera_kapell.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "e5153d79a359ed4c2f1b460c04204753af3748bb629b78242139adfa6d40c249"
+        },
+        {
           "path": "data/quiz/production_context/historie/forsvarsmuseet.json",
           "required": false,
           "fields": [
@@ -4941,6 +5145,18 @@
           "content_sha256": "6d41c69e40daafca088249f0f10bff064a798d040317ba19b207fb76b89137b7"
         },
         {
+          "path": "data/quiz/production_context/historie/gamle_hvam_museum.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.gamle_hvam_museum.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "c74a960688ce411e4b3b7895622a1ad539de655e2466d3bbf3cbe6be6715fcb0"
+        },
+        {
           "path": "data/quiz/production_context/historie/gamle_radhus.json",
           "required": false,
           "fields": [
@@ -4963,6 +5179,18 @@
           ],
           "exists": true,
           "content_sha256": "cb947101425e61060209e7f83f276e910379b335c569d7b1ba459bfd314ff21c"
+        },
+        {
+          "path": "data/quiz/production_context/historie/gjerde_kyrkje_etne.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.gjerde_kyrkje_etne.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "47d038b7fe35b7fadec140abdf24377795b8ff634bc36d28448507cfe189657f"
         },
         {
           "path": "data/quiz/production_context/historie/grindheim_runestein.json",
@@ -5121,6 +5349,18 @@
           "content_sha256": "6b52488203c9d89cc438138f52a1ddd8eadfc5eeee6ae4139474843c21bbb2e8"
         },
         {
+          "path": "data/quiz/production_context/historie/nannestad_bygdemuseum.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.nannestad_bygdemuseum.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "9994daf187cad275e48e2ca10747d5c039d7e0fb11252ab3cfbb7b4ca94d3662"
+        },
+        {
           "path": "data/quiz/production_context/historie/nobels_fredssenter.json",
           "required": false,
           "fields": [
@@ -5205,6 +5445,18 @@
           "content_sha256": "e3f6845e0435eb0f0ce97f2bde2d3d340632c66f53dd515c9dcdf6a9aec675af"
         },
         {
+          "path": "data/quiz/production_context/historie/raknehaugen.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.raknehaugen.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "5e5d825d5da554704f914cf94d25538fbe6117ebb513fca2c7ef6f34020dab8e"
+        },
+        {
           "path": "data/quiz/production_context/historie/sagene_folkebad.json",
           "required": false,
           "fields": [
@@ -5229,6 +5481,30 @@
           "content_sha256": "c6b877152ec94d16fb9c1ea85deeaaac8ffb6683534c8a3ef43ccf166cf9eb8f"
         },
         {
+          "path": "data/quiz/production_context/historie/saxegarden.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.saxegarden.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "e4b0cff49f2a67fba924700637ac8c6bf5191521d300e43d4fdd3886271dd071"
+        },
+        {
+          "path": "data/quiz/production_context/historie/skanevik_kyrkjestad.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.skanevik_kyrkjestad.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "c23284800c1d56f10820fb0b4d63a58746ec81382aaf560d30e2a905f949bfec"
+        },
+        {
           "path": "data/quiz/production_context/historie/stattholdergarden.json",
           "required": false,
           "fields": [
@@ -5251,6 +5527,18 @@
           ],
           "exists": true,
           "content_sha256": "6a80a255c6d64b27559b0c26a2239b70f854ee3c8f9e65197f89b32d5551954e"
+        },
+        {
+          "path": "data/quiz/production_context/historie/ullensaker_kirke_kirkested.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.ullensaker_kirke_kirkested.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "084e7c674e0860e0e8e7f2ced9e3bed7d44fea76b86a3da1d415ce85f7426970"
         },
         {
           "path": "data/quiz/production_context/historie/valerenga_kirke.json",
@@ -5397,20 +5685,20 @@
           "content_sha256": "40c2c68b75d6be84e0ce52faeaf382dddec4d1a87789ac772af2452323591e5c"
         }
       ],
-      "package_content_sha256": "291366e06f3048340b5e39e52f49dc3d71fbd54050ebdb2637d0a757d35121d7",
+      "package_content_sha256": "197e6bd9c7f418810af62f2d4d39b1cbf64d7df4d3d8ccaed6a4997cc0df2af1",
       "chapter_count": 23,
       "module_file_count": 69,
       "brief_file_count": 0,
       "claims_file_count": 0,
       "chapter_referenced_file_count": 92,
       "chapter_content_sha256": "bedfd019dc2fa60ba92a540bf6b9f2504e0f6b1680350762a5fe074e82153148",
-      "referenced_file_count": 280,
+      "referenced_file_count": 304,
       "missing_required_files": [],
       "missing_optional_files": [],
       "missing_chapter_files": [],
       "missing_files": [],
-      "structure_sha256": "eb83e40980cdd1a5e202f38dceff6ea7dc9c71642a95fd32f4b736fa1560773d",
-      "content_sha256": "150862d0482ca08bc6e836dbb82184f0b7ecac906718afe8a528997dc22c9e5f",
+      "structure_sha256": "01ffd2e4e6f87ae0e796316e12f08ddef2a803c8e60d372d34330b03d46f2a4b",
+      "content_sha256": "1e1ec12e1d469ce581b3dcff1af42d1b6073bfd02ff6612f992077f878a16cef",
       "chapters": [
         {
           "chapter_id": "historisk_tid_periodisering",
@@ -6524,9 +6812,9 @@
         "universityFramework"
       ],
       "missing_manifest_fields": [],
-      "package_file_count": 79,
+      "package_file_count": 82,
       "required_package_file_count": 4,
-      "optional_package_file_count": 75,
+      "optional_package_file_count": 78,
       "package_files": [
         {
           "path": "data/fag/naeringsliv/emner_naeringsliv_canonical_v4_5.json",
@@ -6769,6 +7057,18 @@
           "content_sha256": "d1d93ab5247de771895099fa8fee82b79973a5a0f6437114f1c84b0402d549e0"
         },
         {
+          "path": "data/quiz/naeringsliv/eidsvoll_verk_andelva_sets.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.eidsvoll_verk_andelva.quiz_file"
+          ],
+          "exists": true,
+          "content_sha256": "ba34b211d62faff778081a556676466368fa8fc26ef07fdb7ec9f9583e786b8f"
+        },
+        {
           "path": "data/quiz/naeringsliv/freia_fabrikken_sets.json",
           "required": false,
           "fields": [
@@ -7007,6 +7307,18 @@
           ],
           "exists": true,
           "content_sha256": "4c55a55429e180d3b4832a05cc271b8fe246bf43dcb8acffa2f91dffbabfb223"
+        },
+        {
+          "path": "data/quiz/production_briefs/naeringsliv/eidsvoll_verk_andelva.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.eidsvoll_verk_andelva.source_brief"
+          ],
+          "exists": true,
+          "content_sha256": "e0407617984fa62eb7c3437bc9e6c661027e370b2d4f7a9c2b1a05dad0496e47"
         },
         {
           "path": "data/quiz/production_briefs/naeringsliv/freia_fabrikken.json",
@@ -7249,6 +7561,18 @@
           "content_sha256": "a45bfa663a12d3704f73feb6112a313a4c1f8d8fa323fc4bff7c24cdc4cff7ca"
         },
         {
+          "path": "data/quiz/production_context/naeringsliv/eidsvoll_verk_andelva.json",
+          "required": false,
+          "fields": [
+            "quizProduction"
+          ],
+          "key_paths": [
+            "quizProduction.targets.eidsvoll_verk_andelva.context_artifact"
+          ],
+          "exists": true,
+          "content_sha256": "0220a992735cb8b266fc865ee60e0294002a1e777137058360510c70c33bebad"
+        },
+        {
           "path": "data/quiz/production_context/naeringsliv/freia_fabrikken.json",
           "required": false,
           "fields": [
@@ -7330,7 +7654,7 @@
             "quizProduction.targets.norges_bank_bankplassen_4.context_artifact"
           ],
           "exists": true,
-          "content_sha256": "3d1e1cc5415e0786f14ec1e37454c815164d8d0e620698ab7b8b64d607e4e007"
+          "content_sha256": "6a7cac9d10c800dd7ead94681f89eb0508d80b07b7f7a363fb73c433310c953b"
         },
         {
           "path": "data/quiz/production_context/naeringsliv/oslo_posthus.json",
@@ -7477,20 +7801,20 @@
           "content_sha256": "40c2c68b75d6be84e0ce52faeaf382dddec4d1a87789ac772af2452323591e5c"
         }
       ],
-      "package_content_sha256": "17443d27a6070cf7faa4ff32c3e0bca23cff27c8f9b4915ad21ffb9a31184135",
+      "package_content_sha256": "cb5e40cfebe18921f19982be0aadf2b7bc12b4e1683e8074c78a1c4f7eee7bb5",
       "chapter_count": 12,
       "module_file_count": 36,
       "brief_file_count": 12,
       "claims_file_count": 12,
       "chapter_referenced_file_count": 72,
       "chapter_content_sha256": "06d3f52d2c3e2ff12545cbbc2fc0c1a783071c46a79f1e46ae368e44562143d1",
-      "referenced_file_count": 151,
+      "referenced_file_count": 154,
       "missing_required_files": [],
       "missing_optional_files": [],
       "missing_chapter_files": [],
       "missing_files": [],
-      "structure_sha256": "06a35fdc4dc2dded274bfe7870eb105e86699b25970c8e0d104e82a69b9b69bc",
-      "content_sha256": "7a65683aa76f9511739248e6dcde8f5720964c80bce8938535dab780459cc195",
+      "structure_sha256": "a91de5f099cd9cbfe0e5873e3941d9fec91662ff34d5dc4b187ebe2e572fcde0",
+      "content_sha256": "bb5dd8bbb130f6c682059b9d8296cb014f858bacb404fa20bbfb306d8cdadae9",
       "chapters": [
         {
           "chapter_id": "arbeid-produksjon-verdiskaping",
@@ -10065,5 +10389,5 @@
       ]
     }
   },
-  "release_sha256": "a8a0d848226887d9bd0164a9f270af544a92026e699e9f64c1f985db0a6d7e03"
+  "release_sha256": "38623d6f4adf0da49a40377175e1bb007d61ea53575e4184bc59a6590d02f082"
 }
