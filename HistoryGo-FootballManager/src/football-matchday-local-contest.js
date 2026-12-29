@@ -300,8 +300,12 @@ export function resolveContestPoke(c,xi,race,end,repeatEscape=false,directReceip
    if(!first||!second||!finite(first.time)||first.time<=0||first.time>1||
      second.time-first.time<=1e-8||first.d>c.receiveRadius+1e-8||
      start+first.time>=end||!rows.some(q=>q.side!==first.side&&q.d<=c.receiveRadius+capacityDistance(q.cap,first.time)))return null;
+   // A late challenger can brake at tackling distance instead of running
+   // through the first player's feet. Never break an equal arrival.
+   const brake=c.shotSelectionPolicy==="prefer_clear_advance_v1"&&second.side!==first.side&&
+     second.d>c.model.tackleRadius&&second.d-capacityDistance(second.cap,first.time)<=.05;
    const positions=rows.map(q=>{
-     const travel=capacityDistance(q.cap,first.time),f=q.d===0?0:Math.min(1,travel/q.d);
+     const travel=brake&&q.id===second.id?q.d-c.model.tackleRadius:capacityDistance(q.cap,first.time),f=q.d===0?0:Math.min(1,travel/q.d);
      return {id:q.id,x:q.from.x+(ball.x-q.from.x)*f,y:q.from.y+(ball.y-q.from.y)*f};
    });
    const at=id=>positions.find(q=>q.id===id)??null;
@@ -313,7 +317,7 @@ export function resolveContestPoke(c,xi,race,end,repeatEscape=false,directReceip
    if(!poke)return null;
    return {...poke,evidence:{...poke.evidence,contestApproach:{
      basis:"nominal_stationary_contest_center_approach",startSeconds:start,endSeconds:advanced.terminal.seconds,
-     actorId:first.id,ball:{...ball},arrivals:arrivals.map(q=>({id:q.id,side:q.side,time:q.time,from:q.from,
+     ...(brake?{brakingRivalId:second.id,standOff:c.model.tackleRadius}:{}),actorId:first.id,ball:{...ball},arrivals:arrivals.map(q=>({id:q.id,side:q.side,time:q.time,from:q.from,
        travelBudget:capacityDistance(q.cap,first.time)})),positions,randomDraws:0}}};
  }
  if(centered.length!==1)return null;
@@ -348,14 +352,25 @@ export function resolveContestPoke(c,xi,race,end,repeatEscape=false,directReceip
  const secondaryCandidates=rows.filter(p=>p!==actor&&p!==rival&&p.side!==actor.side&&observedSecondary(p));
  const firstContest=(reachAware||c.contestEscapePolicy==="observed_secondary_press_v1")&&!repeatEscape&&secondaryCandidates.length>0;
  let expandedFirst=false,blockedDirect=false;
- function attempt(angle,duration=.25){
+ function attempt(angle,duration=.25,lateral=false){
  let flight=duration,length=flight*speed,boundary=null;
  if(start+flight>=end)return null;
  const u={x:away.x*Math.cos(angle)-away.y*Math.sin(angle),y:away.x*Math.sin(angle)+away.y*Math.cos(angle)};
  // The radial separation rate is at least speed*cos(angle) along
  // the ray. It must exceed the rival's full speed cap even during a
  // rotated release. No contact immunity or assumed dribble success.
- if(speed*Math.cos(angle)<=rival.cap.speed)return null;
+ // A defender on the goal line can clear across the face of goal.
+ // Until reaction the rival is stationary. Distance to a straight ray
+ // is convex, so its slope at reaction bounds every later slope below.
+ let lineClearance=null;
+ if(lateral){
+   const reaction=rival.cap.reaction,projection=away.x*u.x+away.y*u.y;
+   if(!(reaction>0&&reaction<flight&&projection>0&&rival.d>=c.model.tackleRadius-1e-8))return null;
+   const dx=ball.x-rival.from.x+speed*reaction*u.x,dy=ball.y-rival.from.y+speed*reaction*u.y;
+   const rate=speed*(dx*u.x+dy*u.y)/Math.hypot(dx,dy);
+   if(!(rate>rival.cap.speed))return null;
+   lineClearance={reaction,projection,rate,rivalSpeedCap:rival.cap.speed,rivalDistance:rival.d};
+ }else if(speed*Math.cos(angle)<=rival.cap.speed)return null;
  const intended={x:ball.x+u.x*length,y:ball.y+u.y*length};
  let target=intended;
  if(target.x<=.11||target.x>=c.width-.11||target.y<=.11||target.y>=c.length-.11){
@@ -419,7 +434,7 @@ export function resolveContestPoke(c,xi,race,end,repeatEscape=false,directReceip
   space:{pos:id=>positions.find(p=>p.id===id)??null},
   evidence:{basis:"nominal_contested_toe_poke_not_tracking",actorId:actor.id,rivalId:rival.id,startSeconds:start,
    endSeconds:start+flight,origin:ball,target,speed,clearance,positions,...(boundary?{boundary}:{}),
-   ...(angle!==0?{directionChoice:{basis:"nominal_clear_angled_contest_release",angleDegrees:angle*180/Math.PI,
+   ...(lineClearance?{lineClearance}:angle!==0?{directionChoice:{basis:"nominal_clear_angled_contest_release",angleDegrees:angle*180/Math.PI,
      radialSeparationSpeed:speed*Math.cos(angle),rivalSpeedCap:rival.cap.speed,directBlocked:blockedDirect}}:{}),randomDraws:0}};
  }
  const direct=attempt(0);
@@ -558,6 +573,20 @@ export function resolveContestPoke(c,xi,race,end,repeatEscape=false,directReceip
    for(const degrees of [15,-15,30,-30,45,-45]){
      const exit=attempt(degrees*Math.PI/180);
      if(exit?.boundary?.adjacentLineWitness)return {...exit,evidence:{...exit.evidence,cornerExit:true}};
+   }
+ }
+ if(!direct&&!blockedDirect&&c.shotSelectionPolicy==="prefer_clear_advance_v1"&&
+    Math.abs(ball.x-c.width/2)<3.66&&(actor.side==="for"?ball.y:c.length-ball.y)<=.11){
+   for(const sign of [1,-1]){
+     const angle=Math.atan2(actor.side==="for"?.02:-.02,sign)-Math.atan2(away.y,away.x);
+     const release=attempt(angle,1,true);
+     if(release&&!release.boundary)return release;
+   }
+ }
+ if(!direct&&!blockedDirect&&c.shotSelectionPolicy==="prefer_clear_advance_v1"&&Math.min(ball.y,c.length-ball.y)<=.11){
+   for(const angle of [Math.PI/4,-Math.PI/4]){
+     const inward=attempt(angle);
+     if(inward&&!inward.boundary)return {...inward,evidence:{...inward.evidence,inwardRelease:true}};
    }
  }
  if(direct||!blockedDirect)return direct;
