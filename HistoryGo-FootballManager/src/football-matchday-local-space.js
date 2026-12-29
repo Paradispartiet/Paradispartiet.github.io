@@ -314,6 +314,9 @@ export function resolveReactiveExchange(config,xi,initial,end,context={}){
     (config.goalLinePolicy!==undefined&&!validGoalLinePolicy(config))||
     (config.foulPolicy!==undefined&&!validFoulPolicy(config))||
     (config.penaltyPolicy!==undefined&&!validPenaltyPolicy(config))||
+    (config.shotSelectionPolicy!==undefined&&(config.shotSelectionPolicy!=="prefer_clear_advance_v1"||
+      config.passWindowPolicy!=="bounded_replan_outlet_v1"||config.carryPolicy!=="controlled_ground_carry_v1"||
+      config.shotPolicy!=="ground_shot_v1"))||
     (config.fatiguePolicy!==undefined&&!validFatiguePolicy(config))||
     (config.contestEscapePolicy!==undefined&&(!["observed_secondary_press_v1","reachable_secondary_press_v1","stationary_contest_approach_v1","bounded_contest_chain_v1","observed_dual_contest_v1"].includes(config.contestEscapePolicy)||
       config.fullMatchPolicy!=="audited_half_prefix_v1"||!validContestContinuation(config)))||
@@ -464,7 +467,11 @@ export function resolveReactiveExchange(config,xi,initial,end,context={}){
     // V7: shot selection precedes the pass fallback. Only a supported
     // local opening creates a shot; the existing ledger owns its xG.
     const shot=finish&&!multi?null:chooseLocalShot(space,config,state,end);
-    if(shot){if(!processShot(shot))break;continue;}
+    // V92: compare before resolving the shot or drawing its outcome.
+    // A visible lane is a proposal only. Moving opponents can still tackle.
+    const advance=shot&&config.shotSelectionPolicy==="prefer_clear_advance_v1"&&shot.quality<.20
+      ?chooseLocalCarry(space,config,xi,state,end,null):null;
+    if(shot&&!advance){if(!processShot(shot))break;continue;}
     const adaptation=repeatedPressure(),origin=space.pos(state.playerId,state.seconds);
     const latest=actions.at(-1),quickRelease=state.seconds+.10;
     // V56: an independently recovered ball may be within reach but not
@@ -492,7 +499,7 @@ export function resolveReactiveExchange(config,xi,initial,end,context={}){
       config.players.some(p=>p.id===state.playerId&&p.isKeeper)&&(!a||!!reciprocalPressureCue(actions,state));
     // A keeper can advance with the ball at the feet, just like an
     // outfield player. A protected or successful carry is not presumed.
-    let carry=keeperOutlet?chooseLocalCarry(space,config,xi,state,end,null,true):
+    let carry=advance?{...advance,deferredShotQuality:shot.quality}:keeperOutlet?chooseLocalCarry(space,config,xi,state,end,null,true):
       quick?null:chooseLocalCarry(space,config,xi,state,end,a);
     if(carry&&keeperOutlet)carry={...carry,keeperOutlet:true};
     if(!quick&&!carry&&config.fullMatchPolicy==="audited_half_prefix_v1"&&validLocalDuel(config)){
@@ -583,10 +590,15 @@ export function resolveReactiveExchange(config,xi,initial,end,context={}){
           delaySeconds:delay,runner:candidate.supportRun??null,initiallyClosed:true,carrierId:state.playerId};
         break;
       }
-      // V90: a failed half-second scan after a retained carry may leave
+      // V93: a completed pass also establishes stationary control only
+      // when its witnessed endpoint coincides with the current carrier.
+      const exactReceipt=config.shotSelectionPolicy==="prefer_clear_advance_v1"&&
+        latest?.kind==="pass"&&latest.result==="received"&&latest.after.control===state.control&&
+        latest.ballPosition&&origin&&distance(latest.ballPosition,origin)<=1e-8;
+      // A failed half-second scan after established control may leave
       // a verified closing window. Audit both intervals on the same paths.
       if(!a&&config.passWindowPolicy==="bounded_replan_outlet_v1"&&
-        latest?.kind==="carry"&&latest.result==="carry_retained"&&
+        ((latest?.kind==="carry"&&latest.result==="carry_retained")||exactReceipt)&&
         latest.after.playerId===state.playerId&&latest.after.seconds===start&&
         lastSafeScan===start+.5&&alternate?.supportRun&&end-start>1&&end-start<=1.5){
         const runner=alternate.supportRun,at=candidate.pos(runner.id,end);
@@ -818,7 +830,10 @@ export function resolveLooseBallRace(config,xi,previous,initial,point,velocity,e
     ballPosition:attained.ballPosition,contestId:attained.contestId,candidates:attained.candidates}];
   for(let i=1;i<4&&attained.result==="contested_recovery"&&attained.terminal.control==="loose"&&attained.space;i++){
     const prior={seconds:attained.terminal.seconds,ballPosition:attained.ballPosition,contestId:attained.contestId};
-    const touch=resolveContestPoke(config,xi,attained,deadline,false,null,true);
+    const previous=journal.at(-1).poke;
+    const repeated=config.shotSelectionPolicy==="prefer_clear_advance_v1"&&journal.length>=2&&
+      journal.every(q=>q.poke.actorId===previous.actorId&&q.poke.rivalId===previous.rivalId);
+    const touch=resolveContestPoke(config,xi,attained,deadline,false,null,true,repeated?previous:null);
     if(!touch||touch.terminal.seconds<=prior.seconds||touch.terminal.seconds>=deadline||
       !touch.evidence.clearance.every(q=>finite(q.margin)&&q.margin>0))break;
     // Reject a return to any earlier stationary point within this chain.
