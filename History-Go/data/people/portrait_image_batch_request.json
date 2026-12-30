@@ -1,13 +1,28 @@
 {
   "schema": "history_go_people_image_batch_request_v1",
-  "request_id": "holmenkollen_remaining_live_missing_34_20261229",
+  "request_id": "holmenkollen_exact_archive_sources_20261230",
   "place_id": "",
-  "people_ids": "vladimir_smirnov,bente_skari,ingolf_mork,roger_ruud,raisa_smetanina,alevtina_koltsjina,galina_kulakova,toini_gustafsson,klavdija_bojarskikh,ljubov_jegorova,per_bergerud,steinar_braten,andreas_felder,vladimir_podzimek,kazuyoshi_funaki,tomofumi_naito,helena_olsson,oddbjorn_hagen,arne_rustadstuen,nils_karlsson,martin_lundstrom,eero_kolehmainen,kalle_heikkinen,martin_matsbo,john_westberg,trygve_brodahl,olav_okern,thorleif_vangen,nils_ostensson,paavo_lonkila,aarne_hiiva,pavel_koltsjin,kalevi_oikarainen,eero_mantyranta",
-  "limit": 34,
-  "max_candidates_per_person": 5,
+  "people_ids": "nils_karlsson,alevtina_koltsjina",
+  "limit": 2,
+  "max_candidates_per_person": 8,
   "candidate_mode": "preserve_existing_and_add_new",
   "publication": "draft_pr_candidates_only",
-  "requested_at": "2026-12-29",
-  "purpose": "Find lawful candidates for the 34 remaining Holmenkollen People cards with no image in the actual published popup and no canonical image reference, excluding three separately reviewed portraits. Candidate-only; preserve existing records; no automatic approval or production application.",
-  "no_automatic_approval": true
+  "requested_at": "2026-12-30",
+  "purpose": "Targeted exact source search. Nils Karlsson: Vasaloppet original photo from the 1940s and derived cropped portrait were explicitly licensed CC BY 3.0; original Commons license review was confirmed and crop visually inspected. Reject 1952 image with U.S. restoration warning. Alevtina: seek higher-resolution 1966 alternative, not approved until source-specific rights independently verified. Candidate discovery only; no automatic approval.",
+  "no_automatic_approval": true,
+  "source_hints": {
+    "nils_karlsson": {
+      "wikidataId": "Q709832",
+      "commonsFiles": [
+        "Nils \"Mora-Nisse\" Karlsson 1940-talet 001 (cropped).jpg",
+        "Nils \"Mora-Nisse\" Karlsson 1940-talet 001.jpg"
+      ]
+    },
+    "alevtina_koltsjina": {
+      "wikidataId": "Q260476",
+      "commonsFiles": [
+        "Alevtina Kolchina 1966.jpg"
+      ]
+    }
+  }
 }
