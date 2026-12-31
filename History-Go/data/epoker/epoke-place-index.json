@@ -25651,6 +25651,211 @@
               }
             },
             {
+              "place_id": "sofienberg_kirke",
+              "name": "Sofienberg kirke",
+              "category": "religion",
+              "source_file": "places/by/oslo/sofienberg_kirke/sofienberg_kirke.json",
+              "roles": [
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "makt_og_styring",
+                  "label": "Makt og styring"
+                },
+                {
+                  "id": "religion_og_livssyn",
+                  "label": "Religion og livssyn"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_sofienberg_kirke_cemetery",
+                  "year": 1858,
+                  "title": "Kirken ble reist på kirkegården som ble innviet i 1858; gravlunden ble gradvis lagt om til park.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Side 16–17, historisk kirkegård, kart og flyfoto",
+                      "url": "https://riksantikvaren.no/content/uploads/2022/12/22_01519-14-Fredningsdokumentasjon-444244_1_0.pdf#page=16",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_cemetery",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_sofienberg_kirke_consecration",
+                  "year": 1877,
+                  "title": "Den eldre kirken ble innviet 5. oktober 1877 som Paulus kirke.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om vigsling og menighetsdelingen i 1892",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_consecration",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "chrono_01",
+                  "year": 1877,
+                  "title": "Paulus kirke innvies",
+                  "consequence": "Den opprinnelige Paulus kirke innvies 5. oktober.",
+                  "confidence": "high",
+                  "sources": [
+                    {
+                      "title": "Paulus og Sofienberg menighet – kirkens historie",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Oslo byleksikon – Sofienberg kirke",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Riksantikvaren – Sofienberg jødiske gravlund, fredningsdokumentasjon s. 16–17",
+                      "url": "https://riksantikvaren.no/content/uploads/2022/12/22_01519-14-Fredningsdokumentasjon-444244_1_0.pdf#page=16",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/leksikon/places/oslo/historie/leksikon_oslo_historie.json",
+                  "evidence_type": "leksikon_chronology",
+                  "claim_id": "",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_sofienberg_kirke_sinding",
+                  "year": 1879,
+                  "title": "Otto Sinding malte altertavlen i 1879.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om altertavlen",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_sinding",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_sofienberg_kirke_shared",
+                  "year": 1880,
+                  "title": "Petrus menighet ble opprettet 1880; begge menigheter brukte kirken i en periode.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Historikk om menighetsdeling og bruken fram til 1892",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_shared",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "chrono_sofienberg_kirke_1880",
+                  "year": 1880,
+                  "title": "Petrus menighet opprettes",
+                  "consequence": "De to menighetene deler kirkerommet en periode.",
+                  "confidence": "high",
+                  "sources": [
+                    {
+                      "title": "Paulus og Sofienberg menighet – kirkens historie",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Oslo byleksikon – Sofienberg kirke",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/leksikon/places/oslo/historie/leksikon_oslo_historie.json",
+                  "evidence_type": "leksikon_chronology",
+                  "claim_id": "",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_sofienberg_kirke_rename1892",
+                  "year": 1892,
+                  "title": "Den nye Paulus kirke ved Birkelunden åpnet i 1892; den eldre fikk navnet Petrus.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om navnet Paulus og den nye kirken ved Birkelunden",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_rename1892",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "chrono_sofienberg_kirke_1892",
+                  "year": 1892,
+                  "title": "Petrus-navnet",
+                  "consequence": "Den nye Paulus kirke ved Birkelunden overtar det gamle navnet.",
+                  "confidence": "high",
+                  "sources": [
+                    {
+                      "title": "Paulus og Sofienberg menighet – kirkens historie",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Oslo byleksikon – Sofienberg kirke",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Riksantikvaren – Sofienberg jødiske gravlund, fredningsdokumentasjon s. 16–17",
+                      "url": "https://riksantikvaren.no/content/uploads/2022/12/22_01519-14-Fredningsdokumentasjon-444244_1_0.pdf#page=16",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/leksikon/places/oslo/historie/leksikon_oslo_historie.json",
+                  "evidence_type": "leksikon_chronology",
+                  "claim_id": "",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "sofienbergparken",
               "name": "Sofienbergparken",
               "category": "by",
@@ -31139,8 +31344,8 @@
               }
             }
           ],
-          "placeCount": 172,
-          "milestoneCount": 648
+          "placeCount": 173,
+          "milestoneCount": 656
         },
         "historie_nasjon_massepolitikk_og_moderne_institusjoner": {
           "places": [
@@ -39996,6 +40201,64 @@
               }
             },
             {
+              "place_id": "sofienberg_kirke",
+              "name": "Sofienberg kirke",
+              "category": "religion",
+              "source_file": "places/by/oslo/sofienberg_kirke/sofienberg_kirke.json",
+              "roles": [
+                {
+                  "id": "religion_og_livssyn",
+                  "label": "Religion og livssyn"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_sofienberg_kirke_glass_decision",
+                  "year": 1913,
+                  "title": "Beslutning om glassmalerier i korvinduene ble tatt i 1913.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om motlys ved altertavlen og glassmalerier",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_glass_decision",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_sofienberg_kirke_glass_install",
+                  "year": 1916,
+                  "title": "Enevold Thømt utførte korets store glassmalerier i 1916; sørveggen fikk seks glassmalerier i 1920.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om interiør og glassmaleriene",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_glass_install",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "sofienbergparken",
               "name": "Sofienbergparken",
               "category": "by",
@@ -42697,6 +42960,110 @@
               }
             },
             {
+              "place_id": "vigelandmuseet",
+              "name": "Vigelandmuseet",
+              "category": "kunst",
+              "source_file": "places/kunst/oslo/places_kunst/vigelandmuseet.json",
+              "roles": [
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "kultur_og_offentlighet",
+                  "label": "Kultur og offentlighet"
+                },
+                {
+                  "id": "makt_og_styring",
+                  "label": "Makt og styring"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_vigelandmuseet_contract",
+                  "year": 1919,
+                  "title": "Kommunen besluttet å reise atelier i 1919 og inngikk kontrakt i februar 1921 om kunstverk, atelier og bolig.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Kontraktsbeskrivelse",
+                      "url": "https://vigeland.museum.no/vigeland-museet/historie",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_contract",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_vigelandmuseet_atelier",
+                  "year": 1923,
+                  "title": "Atelieret ble tatt i bruk i 1923, og Vigeland og Ingerid flyttet inn i boligen i 1924.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Museumsbygningen, bruk og innflytting",
+                      "url": "https://riksantikvaren.no/fredninger/vigelandmuseet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_atelier",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_vigelandmuseet_wing",
+                  "year": 1929,
+                  "title": "Museet beskriver sydfløyen som funksjonalistisk og datert 1929; Riksantikvarens side oppgir 1932.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Byggeetapper og sørfløy",
+                      "url": "https://vigeland.museum.no/historie/arkitekturen",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_wing",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_vigelandmuseet_wing_ra",
+                  "year": 1932,
+                  "title": "Riksantikvarens bygningsoversikt oppgir 1932 som år for ferdigstillelse av sørfløyen, mens museet oppgir 1929.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Museumsbygningen, datering av sørfløyen",
+                      "url": "https://riksantikvaren.no/fredninger/vigelandmuseet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_wing_ra",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "vigelandsparken",
               "name": "Vigelandsparken",
               "category": "by",
@@ -42794,6 +43161,49 @@
                     "type": "turning_point"
                   }
                 ]
+              }
+            },
+            {
+              "place_id": "villa_stenersen",
+              "name": "Villa Stenersen",
+              "category": "historie",
+              "source_file": "places/historie/oslo/places_historie_added_batch_01/villa_stenersen.json",
+              "roles": [
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "kultur_og_offentlighet",
+                  "label": "Kultur og offentlighet"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_villa_stenersen_identity",
+                  "year": 1939,
+                  "title": "Arne Korsmo tegnet boligen for finansmannen, kunstsamleren og forfatteren Rolf Stenersen og familien; den stod ferdig 1939.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om oppdrag, byggherre og datering",
+                      "url": "https://riksantikvaren.no/fredninger/villa-stenersen-pa-vindern-i-oslo-er-fredet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/villa_stenersen.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_villa_stenersen_identity",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
               }
             },
             {
@@ -43392,8 +43802,8 @@
               }
             }
           ],
-          "placeCount": 146,
-          "milestoneCount": 359
+          "placeCount": 149,
+          "milestoneCount": 366
         },
         "historie_krig_okkupasjon_og_etterkrigsoppgjor": {
           "places": [
@@ -48317,6 +48727,68 @@
               }
             },
             {
+              "place_id": "vigelandmuseet",
+              "name": "Vigelandmuseet",
+              "category": "kunst",
+              "source_file": "places/kunst/oslo/places_kunst/vigelandmuseet.json",
+              "roles": [
+                {
+                  "id": "arbeid_og_okonomi",
+                  "label": "Arbeid og økonomi"
+                },
+                {
+                  "id": "kultur_og_offentlighet",
+                  "label": "Kultur og offentlighet"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_vigelandmuseet_death",
+                  "year": 1943,
+                  "title": "Vigeland arbeidet og bodde på Frogner til sin død i 1943.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Biografisk avsnitt om boligen",
+                      "url": "https://vigeland.museum.no/vigeland-museet/historie",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_death",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_vigelandmuseet_public1947",
+                  "year": 1947,
+                  "title": "Publikum besøkte museets saler fra 1947.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Historikk om det offisielle åpningsarrangementet",
+                      "url": "https://www.mynewsdesk.com/no/kulturbyen-oslo/news/vigelandmuseet-gjenaapner-med-et-modernistisk-punktum-4-juni-2020-403747",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_public1947",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "villa_grande",
               "name": "Villa Grande",
               "category": "historie",
@@ -48761,8 +49233,8 @@
               }
             }
           ],
-          "placeCount": 63,
-          "milestoneCount": 147
+          "placeCount": 64,
+          "milestoneCount": 149
         },
         "historie_velferdsstat_kald_krig_og_sosialdemokrati": {
           "places": [
@@ -56946,6 +57418,74 @@
               }
             },
             {
+              "place_id": "sofienberg_kirke",
+              "name": "Sofienberg kirke",
+              "category": "religion",
+              "source_file": "places/by/oslo/sofienberg_kirke/sofienberg_kirke.json",
+              "roles": [
+                {
+                  "id": "religion_og_livssyn",
+                  "label": "Religion og livssyn"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_sofienberg_kirke_rename1962",
+                  "year": 1962,
+                  "title": "Petrus kirke fikk navnet Sofienberg i 1962.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Historikk om navneskiftene",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_rename1962",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "chrono_sofienberg_kirke_1962",
+                  "year": 1962,
+                  "title": "Sofienberg-navnet",
+                  "consequence": "Kirken og menigheten får det geografiske navnet Sofienberg.",
+                  "confidence": "high",
+                  "sources": [
+                    {
+                      "title": "Paulus og Sofienberg menighet – kirkens historie",
+                      "url": "https://www.kirken.no/nb-NO/fellesrad/kirkeneioslo/menigheter/paulus-sofienberg/sofienberg-kirke1/",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Oslo byleksikon – Sofienberg kirke",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Riksantikvaren – Sofienberg jødiske gravlund, fredningsdokumentasjon s. 16–17",
+                      "url": "https://riksantikvaren.no/content/uploads/2022/12/22_01519-14-Fredningsdokumentasjon-444244_1_0.pdf#page=16",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/leksikon/places/oslo/historie/leksikon_oslo_historie.json",
+                  "evidence_type": "leksikon_chronology",
+                  "claim_id": "",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "sofienbergparken",
               "name": "Sofienbergparken",
               "category": "by",
@@ -58723,6 +59263,45 @@
               }
             },
             {
+              "place_id": "vigelandmuseet",
+              "name": "Vigelandmuseet",
+              "category": "kunst",
+              "source_file": "places/kunst/oslo/places_kunst/vigelandmuseet.json",
+              "roles": [
+                {
+                  "id": "kultur_og_offentlighet",
+                  "label": "Kultur og offentlighet"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_vigelandmuseet_public1950",
+                  "year": 1950,
+                  "title": "I 1950 ble Vigelandmuseet offisielt åpnet, etter at publikum hadde besøkt salene siden 1947.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Historikk om det offisielle åpningsarrangementet",
+                      "url": "https://www.mynewsdesk.com/no/kulturbyen-oslo/news/vigelandmuseet-gjenaapner-med-et-modernistisk-punktum-4-juni-2020-403747",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_public1950",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "vikaterrassen",
               "name": "Vikaterrassen",
               "category": "by",
@@ -58849,6 +59428,49 @@
                   "source_file": "data/places/production/vikaterrassen.json",
                   "evidence_type": "verified_place_production_claim",
                   "claim_id": "claim_vikaterrassen_popup_08",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
+              "place_id": "villa_stenersen",
+              "name": "Villa Stenersen",
+              "category": "historie",
+              "source_file": "places/historie/oslo/places_historie_added_batch_01/villa_stenersen.json",
+              "roles": [
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "makt_og_styring",
+                  "label": "Makt og styring"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_villa_stenersen_gift",
+                  "year": 1974,
+                  "title": "Rolf Stenersen gav huset til staten i 1974 for statsministerbolig eller representasjon; formålet ble ikke fast boligbruk.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Side 4 om gave og bruk",
+                      "url": "https://riksantikvaren.no/content/uploads/2020/11/Villa-Stenersen-vedtak.pdf#page=4",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/villa_stenersen.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_villa_stenersen_gift",
                   "story_id": "",
                   "limitations": []
                 }
@@ -59550,8 +60172,8 @@
               }
             }
           ],
-          "placeCount": 129,
-          "milestoneCount": 309
+          "placeCount": 132,
+          "milestoneCount": 313
         },
         "historie_senmoderne_globalisering_og_markedsvending": {
           "places": [
@@ -83530,6 +84152,124 @@
               }
             },
             {
+              "place_id": "sofienberg_kirke",
+              "name": "Sofienberg kirke",
+              "category": "religion",
+              "source_file": "places/by/oslo/sofienberg_kirke/sofienberg_kirke.json",
+              "roles": [
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "kultur_og_offentlighet",
+                  "label": "Kultur og offentlighet"
+                },
+                {
+                  "id": "makt_og_styring",
+                  "label": "Makt og styring"
+                },
+                {
+                  "id": "religion_og_livssyn",
+                  "label": "Religion og livssyn"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_sofienberg_kirke_organ",
+                  "year": 2014,
+                  "title": "Nytt Eule-orgel ble innviet i 2014.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsnitt om orgel og gjenbruk av eldre piper",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_organ",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_sofienberg_kirke_2019",
+                  "year": 2019,
+                  "title": "Bygningen ble fristilt som ordinær soknekirke i 2019.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Avsluttende avsnitt om endret bruk",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/sofienberg_kirke.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_sofienberg_kirke_2019",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "chrono_sofienberg_kirke_2019",
+                  "year": 2019,
+                  "title": "Fristilling",
+                  "consequence": "Bygget opphører som ordinær soknekirke.",
+                  "confidence": "high",
+                  "sources": [
+                    {
+                      "title": "Oslo byleksikon – Sofienberg kirke",
+                      "url": "https://oslobyleksikon.no/side/Sofienberg_kirke",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Kulturrom – Sofienbergprosjektet",
+                      "url": "https://kulturrom.no/2026/06/10/sofienbergprosjektet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/leksikon/places/oslo/historie/leksikon_oslo_historie.json",
+                  "evidence_type": "leksikon_chronology",
+                  "claim_id": "",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "chrono_sofienberg_kirke_2024",
+                  "year": 2024,
+                  "title": "Kulturpilot",
+                  "consequence": "Sofienbergprosjektet opprettes som kultur- og nærmiljøarena.",
+                  "confidence": "high",
+                  "sources": [
+                    {
+                      "title": "Sofienbergprosjektet – om oss",
+                      "url": "https://www.sofienbergprosjektet.no/omoss",
+                      "verifiedAt": "2026-12-31"
+                    },
+                    {
+                      "title": "Kulturrom – Sofienbergprosjektet",
+                      "url": "https://kulturrom.no/2026/06/10/sofienbergprosjektet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/leksikon/places/oslo/historie/leksikon_oslo_historie.json",
+                  "evidence_type": "leksikon_chronology",
+                  "claim_id": "",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "sofienbergparken",
               "name": "Sofienbergparken",
               "category": "by",
@@ -85511,6 +86251,49 @@
               }
             },
             {
+              "place_id": "vigelandmuseet",
+              "name": "Vigelandmuseet",
+              "category": "kunst",
+              "source_file": "places/kunst/oslo/places_kunst/vigelandmuseet.json",
+              "roles": [
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "kultur_og_offentlighet",
+                  "label": "Kultur og offentlighet"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_vigelandmuseet_listing",
+                  "year": 2015,
+                  "title": "Bygningen med boligen ble fredet i 2015.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Fredningsopplysninger og bolig",
+                      "url": "https://riksantikvaren.no/fredninger/vigelandmuseet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/vigelandmuseet.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_vigelandmuseet_listing",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
               "place_id": "vikaterrassen",
               "name": "Vikaterrassen",
               "category": "by",
@@ -85817,6 +86600,95 @@
                   "source_file": "data/places/production/villa_romsli.json",
                   "evidence_type": "verified_place_production_claim",
                   "claim_id": "claim_romsli42_07",
+                  "story_id": "",
+                  "limitations": []
+                }
+              ],
+              "period_cases": [],
+              "connections": {
+                "person_ids": [],
+                "works": [],
+                "stories": []
+              }
+            },
+            {
+              "place_id": "villa_stenersen",
+              "name": "Villa Stenersen",
+              "category": "historie",
+              "source_file": "places/historie/oslo/places_historie_added_batch_01/villa_stenersen.json",
+              "roles": [
+                {
+                  "id": "arbeid_og_okonomi",
+                  "label": "Arbeid og økonomi"
+                },
+                {
+                  "id": "by_og_infrastruktur",
+                  "label": "By og infrastruktur"
+                },
+                {
+                  "id": "makt_og_styring",
+                  "label": "Makt og styring"
+                },
+                {
+                  "id": "stedshistorisk_spor",
+                  "label": "Stedshistorisk spor"
+                }
+              ],
+              "milestones": [
+                {
+                  "id": "production_claim_villa_stenersen_listing",
+                  "year": 2012,
+                  "title": "Fredningen i 2012 omfatter eksteriør, interiør og hage.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Fredningsvedtaket og fredningsår",
+                      "url": "https://riksantikvaren.no/fredninger/villa-stenersen-pa-vindern-i-oslo-er-fredet/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/villa_stenersen.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_villa_stenersen_listing",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_villa_stenersen_museum",
+                  "year": 2014,
+                  "title": "Nasjonalmuseet overtok formidlingsansvaret i 2014 i en prøveperiode; årsmeldingen 2015 omtaler publikumstilbudet.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Historisk oversikt, 2014 og kulturbruk",
+                      "url": "https://riksantikvaren.no/content/uploads/2019/10/tuengenalle10c.pdf#page=3",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/villa_stenersen.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_villa_stenersen_museum",
+                  "story_id": "",
+                  "limitations": []
+                },
+                {
+                  "id": "production_claim_villa_stenersen_works",
+                  "year": 2026,
+                  "title": "Statsbygg meldte 7. juli 2026 om arbeid på bygningen, herunder drenering, fasade og betong; omvisninger var avlyst i meldingen.",
+                  "consequence": "",
+                  "confidence": "",
+                  "sources": [
+                    {
+                      "title": "Daterte opplysninger om restaurering og adgang",
+                      "url": "https://www.statsbygg.no/nyheter/arbeider-pa-villa-stenersen-i-sommer/",
+                      "verifiedAt": "2026-12-31"
+                    }
+                  ],
+                  "source_file": "data/places/production/villa_stenersen.json",
+                  "evidence_type": "verified_place_production_claim",
+                  "claim_id": "claim_villa_stenersen_works",
                   "story_id": "",
                   "limitations": []
                 }
@@ -86525,8 +87397,8 @@
               }
             }
           ],
-          "placeCount": 141,
-          "milestoneCount": 356
+          "placeCount": 144,
+          "milestoneCount": 364
         }
       },
       "parallel_tracks": {
@@ -104160,9 +105032,9 @@
       "oslo_coverage": {
         "contract": "oslo-history-coverage-v1",
         "canonical_place_count": 598,
-        "dated_evidence_place_count": 320,
+        "dated_evidence_place_count": 323,
         "documented_case_place_count": 1,
-        "awaiting_source_backed_history_count": 277,
+        "awaiting_source_backed_history_count": 274,
         "categories": [
           {
             "category": "by",
@@ -104188,16 +105060,16 @@
           {
             "category": "historie",
             "total": 99,
-            "dated_evidence": 67,
+            "dated_evidence": 68,
             "documented_case": 0,
-            "awaiting_source_backed_history": 32
+            "awaiting_source_backed_history": 31
           },
           {
             "category": "kunst",
             "total": 42,
-            "dated_evidence": 13,
+            "dated_evidence": 14,
             "documented_case": 0,
-            "awaiting_source_backed_history": 29
+            "awaiting_source_backed_history": 28
           },
           {
             "category": "litteratur",
@@ -104251,9 +105123,9 @@
           {
             "category": "religion",
             "total": 18,
-            "dated_evidence": 11,
+            "dated_evidence": 12,
             "documented_case": 0,
-            "awaiting_source_backed_history": 7
+            "awaiting_source_backed_history": 6
           },
           {
             "category": "scenekunst",
@@ -107671,7 +108543,7 @@
             "name": "Sofienberg kirke",
             "category": "religion",
             "source_file": "places/by/oslo/sofienberg_kirke/sofienberg_kirke.json",
-            "status": "awaiting_source_backed_history"
+            "status": "dated_evidence"
           },
           {
             "place_id": "sofienbergparken",
@@ -108252,7 +109124,7 @@
             "name": "Vigelandmuseet",
             "category": "kunst",
             "source_file": "places/kunst/oslo/places_kunst/vigelandmuseet.json",
-            "status": "awaiting_source_backed_history"
+            "status": "dated_evidence"
           },
           {
             "place_id": "vigelandsparken",
@@ -108308,7 +109180,7 @@
             "name": "Villa Stenersen",
             "category": "historie",
             "source_file": "places/historie/oslo/places_historie_added_batch_01/villa_stenersen.json",
-            "status": "awaiting_source_backed_history"
+            "status": "dated_evidence"
           },
           {
             "place_id": "vinderen",
@@ -119723,10 +120595,10 @@
     "connected_work_count": 159,
     "connected_story_count": 295,
     "canonical_story_milestone_count": 259,
-    "verified_place_production_milestone_count": 1291,
-    "indexed_place_count": 373,
-    "epoch_place_relations": 941,
-    "milestone_count": 2591
+    "verified_place_production_milestone_count": 1314,
+    "indexed_place_count": 376,
+    "epoch_place_relations": 952,
+    "milestone_count": 2620
   },
   "warnings": {
     "missing_source_files": [
@@ -119927,7 +120799,7 @@
     "unknown_evidence_place_ids": [],
     "missing_claim_ids": [],
     "skipped_undated": 0,
-    "skipped_without_url_sources": 768,
+    "skipped_without_url_sources": 767,
     "skipped_evidence_without_sources": 0
   }
 }

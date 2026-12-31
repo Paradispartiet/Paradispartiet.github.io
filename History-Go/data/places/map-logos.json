@@ -747,7 +747,7 @@
     },
     {
       "placeId": "lisbon_casa_dos_bicos",
-      "src": "bilder/kart/steder/lisbon_casa_dos_bicos-v1.webp"
+      "src": "bilder/kart/steder/lisbon_casa_dos_bicos-v2.webp"
     },
     {
       "placeId": "nidarosdomen",
@@ -887,7 +887,7 @@
     },
     {
       "placeId": "lisbon_elevador_de_santa_justa",
-      "src": "bilder/kart/steder/lisbon_elevador_de_santa_justa-v1.webp"
+      "src": "bilder/kart/steder/lisbon_elevador_de_santa_justa-v2.webp"
     },
     {
       "placeId": "lisbon_torre_de_belem",
@@ -9006,14 +9006,14 @@
       "placeFile": "data/places/litteratur/europe/portugal/lisbon/places_lisbon_litteratur/lisbon_casa_dos_bicos.json",
       "canonicalName": "Casa dos Bicos / Fundação José Saramago",
       "review": "reference_review",
-      "approved": true,
+      "approved": false,
       "visualReview": {
-        "approved": true,
-        "status": "approved",
+        "approved": false,
+        "status": "superseded_missing_credit_provenance",
         "reviewedGitBlob": "146e66f88ae09a97403aa40f1297c6e4148a854d",
         "date": "2026-12-14",
         "reference": "https://www.josesaramago.org/wp-content/uploads/2024/09/ca_dentro_la_fora_2024_2025.pdf#page=2 ; https://www.sgmf.gov.pt/media/2289/visita-guiada-n%C3%BAcleo-arqueol%C3%B3gico-da-casa-dos-bicos_21112023cleaned.pdf#page=1 ; https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=70460",
-        "note": "Casa dos Bicos: lys pyramidehogd stein, asymmetriske vindusbuer og rød takkant. Hovedfasade forenklet uten nabohus eller Saramago-banner. Inaktiv kandidat. Kontrollert ved 40/64 px på lys og mørk bakgrunn."
+        "note": "Casa dos Bicos: lys pyramidehogd stein, asymmetriske vindusbuer og rød takkant. Hovedfasade forenklet uten nabohus eller Saramago-banner. Inaktiv kandidat. Kontrollert ved 40/64 px på lys og mørk bakgrunn. V1 motiver og bildebytes bevart som arkiv; erstattet 31.12.2026 av ny original V2 med eksplisitt proveniens og kreditering. Ingen ny rettighet tilskrives V1."
       }
     },
     {
@@ -9986,14 +9986,14 @@
       "placeFile": "data/places/by/europe/portugal/lisbon/places_lisbon_by/lisbon_elevador_de_santa_justa.json",
       "canonicalName": "Elevador de Santa Justa",
       "review": "reference_review",
-      "approved": true,
+      "approved": false,
       "visualReview": {
-        "approved": true,
-        "status": "approved",
+        "approved": false,
+        "status": "superseded_missing_credit_provenance",
         "reviewedGitBlob": "b95ace4d770a714f76f05d47f1e88de95c605fa0",
         "date": "2026-12-14",
         "reference": "https://commons.wikimedia.org/wiki/File:Elevador_de_Santa_Justa_Lisbon.jpg ; https://commons.wikimedia.org/wiki/File:Lisbon,_the_Elevador_de_Santa_Justa.JPG",
-        "note": "Eksisterende RGB-stedsbilde beholdt. Ny stilisert kartkandidat med full jernsjakt, øvre balkonger og forkortet gangbro. Ikke målfast. Motiv og lesbarhet kontrollert mot referanse og kartprøve på lys og mørk bakgrunn."
+        "note": "Eksisterende RGB-stedsbilde beholdt. Ny stilisert kartkandidat med full jernsjakt, øvre balkonger og forkortet gangbro. Ikke målfast. Motiv og lesbarhet kontrollert mot referanse og kartprøve på lys og mørk bakgrunn. V1 motiver og bildebytes bevart som arkiv; erstattet 31.12.2026 av ny original V2 med eksplisitt proveniens og kreditering. Ingen ny rettighet tilskrives V1."
       }
     },
     {
@@ -10020,9 +10020,12 @@
         "status": "approved",
         "reviewedGitBlob": "afa412974b8c7de4ce9643e25e8ea35c0a30192a",
         "date": "2026-12-14",
-        "reference": "https://www.patrimoniocultural.gov.pt/pat_mun/torre-de-belem/",
-        "note": "Hovedtårn, gesims og bastion er gjenkjennelige mot offisielt foto. Forenklede fasadedetaljer. AI-generert karttilpasning av History Gos eksisterende stedskortmotiv, med offisielt foto som fasadereferanse. Ikke oppmåling eller dokumentarfoto. Stedskortfilen er uendret. Motiv og lesbarhet kontrollert mot referanse og kartprøve på lys og mørk bakgrunn."
-      }
+        "reference": "https://www.patrimoniocultural.gov.pt/pat_mun/torre-de-belem/ ; https://github.com/Paradispartiet/History-Go/pull/7947",
+        "note": "Hovedtårn, gesims og bastion er gjenkjennelige mot offisielt foto. Forenklede fasadedetaljer. AI-generert karttilpasning av History Gos eksisterende stedskortmotiv, med offisielt foto som fasadereferanse. Ikke oppmåling eller dokumentarfoto. Stedskortfilen er uendret. Motiv og lesbarhet kontrollert mot referanse og kartprøve på lys og mørk bakgrunn. Kreditering gjenopprettet 31.12.2026: Illustrasjon – ikke fotografi. Eksakt V1-proveniens bekreftet via tidligere prosjektoppføring og PR; bildebytes uendret. Prosjektasset er ikke en offentlig gjenbrukslisens."
+      },
+      "creator": "History Go",
+      "license": "project_asset",
+      "licenseUrl": null
     },
     {
       "placeId": "sjolingstad_ullvarefabrikk",
@@ -10654,9 +10657,12 @@
         "approved": true,
         "reviewedGitBlob": "52c223f048dc27843f30eeb726ad6eebc0b1c757",
         "date": "2026-12-14",
-        "reference": "https://padraodosdescobrimentos.pt/padrao-dos-descobrimentos/ ; https://padraodosdescobrimentos.pt/contactos-e-horarios/ ; https://github.com/Paradispartiet/History-Go/pull/7624",
-        "note": "Tidligere arkivert V1 tilpasset fra History Gos eksisterende AI-illustrasjon. Karavell, seilform og steinprosesjon gjenkjent mot monumentets egen dokumentasjon; personer og relieff er stilisert. Lesbar ved 40/64 px. 8/8 lokale målrettede kart-/PlaceCard-kontroller med fullt stedsregister."
-      }
+        "reference": "https://padraodosdescobrimentos.pt/padrao-dos-descobrimentos/ ; https://padraodosdescobrimentos.pt/contactos-e-horarios/ ; https://github.com/Paradispartiet/History-Go/pull/7624 ; https://github.com/Paradispartiet/History-Go/pull/7986",
+        "note": "Tidligere arkivert V1 tilpasset fra History Gos eksisterende AI-illustrasjon. Karavell, seilform og steinprosesjon gjenkjent mot monumentets egen dokumentasjon; personer og relieff er stilisert. Lesbar ved 40/64 px. 8/8 lokale målrettede kart-/PlaceCard-kontroller med fullt stedsregister. Kreditering gjenopprettet 31.12.2026: Illustrasjon – ikke fotografi. Eksakt V1-proveniens bekreftet via tidligere prosjektoppføring og PR; bildebytes uendret. Prosjektasset er ikke en offentlig gjenbrukslisens."
+      },
+      "creator": "History Go",
+      "license": "project_asset",
+      "licenseUrl": null
     },
     {
       "variantId": "rosendal_teater-v1",
@@ -28465,6 +28471,196 @@
         "date": "2026-12-31",
         "reference": "https://www.visitlisboa.com/en/places/miradouro-da-senhora-do-monte ; https://pdn-patrimonia.unicaen.fr/iejp/portugal/PTIEJP_Lisboa.xml/PTIEJP_Lisboa_J82.html ; https://www.openstreetmap.org/way/526129020 ; https://commons.wikimedia.org/wiki/File:Miradouro_Nossa_Senhora_do_Monte_II.jpg ; https://commons.wikimedia.org/wiki/File:Capela_de_Nossa_Senhora_do_Monte_at_Lisbon%E2%80%99s_Famous_Hilltop_Viewpoint_(54740675625).jpg",
         "note": "Illustrasjon – ikke fotografi. KI-generert History Go-prosjektillustrasjon, forbedret etter faktisk flyfoto og kildefoto (2007, 2017, 2025). Stilisert uregelmessig park med pinjetrær, lys utsiktskant og metallrekkverk, lavt kapell med bred tegltekket portiko/steinsøyler, separat liten symbolsk helligdom. Kildepiksler ikke kopiert. Full PNG bevart; tapsfri transparent 512px kartderivat. Visuelt kontrollert på lys bakgrunn ved 512 og 96 px. HOLD INAKTIVT: legacy kartpunkt 137,56 m fra Visit Lisboa sitt navngitte punkt; kildebasert forslag krever separat avgrenset beslutning. Ingen GPS, radius, koordinater, fysisk tilgang eller produktvisning endret."
+      }
+    },
+    {
+      "src": "bilder/kart/steder/lisbon_antena_1_rdp-v2.webp",
+      "originalFilename": "lisbon_antena_1_rdp-v2-original.png",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "originalSha256": "6e118f5a95feff8b3dd2abd34c7347a0a8cf2aa4207868a83254f9d305eef7bb",
+      "width": 512,
+      "height": 341,
+      "sha256": "a294c1366a7587f071d02733795005c624356a0422d8c4c30c88003b1a833d8a",
+      "gitBlob": "42d02f00e7f8a48fe07a85d5be5aa9e4b9a2c3e1",
+      "bytes": 192552,
+      "variantId": "lisbon_antena_1_rdp-v2",
+      "placeId": "lisbon_antena_1_rdp",
+      "review": "reference_review",
+      "license": "project_asset",
+      "creator": "History Go",
+      "licenseUrl": null,
+      "approved": false,
+      "placeFile": "data/places/media/europe/portugal/lisbon/places_lisbon_media/lisbon_antena_1_rdp.json",
+      "canonicalName": "Antena 1 / RDP-radiohistorie",
+      "visualReview": {
+        "approved": false,
+        "status": "reference_review_pending_activation",
+        "date": "2026-12-31",
+        "reviewedGitBlob": "42d02f00e7f8a48fe07a85d5be5aa9e4b9a2c3e1",
+        "reference": "https://www.rtp.pt/noticias/pais/um-passeio-de-famosos-agora-turistas-e-estudantes-como-esta-a-primeira-morada-da-antena-1_es1673959 ; https://www.rtp.pt/noticias/cultura/museu-da-radio-transferido-para-edificio-da-rtp-e-sem-previsao-de-reabertura_n163771 ; https://a25abril.pt/base-de-dados-historicos/locais-de-abril/locaisabril-local08/ ; https://www.openstreetmap.org/way/239937974 ; https://services.arcgis.com/1dSrzEWVQn5kHHyK/arcgis/rest/services/Edificado_e_Vias/FeatureServer/0/query ; ISEG Welcome Guide 2025/26 pp23–24",
+        "note": "Illustrasjon – ikke fotografi. Original KI-generert History Go-prosjektillustrasjon av det historiske Emissora Nacional-palasset Quelhas 2, nå ISEG; ikke nåværende radiostasjon. Basert på kilder, flyfoto og dokumentert bygningstype; ikke oppmåling eller eksakt rekonstruksjon. Original PNG bevart byte-identisk, separat lossless kartvariant. Inaktiv K1; ingen aktivering, koordinatendring, GPS, fysisk adgang eller rute. Antiga Emissora Nacional no Quelhas 2, atual ISEG; ilustração, não fotografia."
+      }
+    },
+    {
+      "src": "bilder/kart/steder/lisbon_desterro-v2.webp",
+      "originalFilename": "lisbon_desterro-v2-original.png",
+      "originalSize": [
+        1448,
+        1086
+      ],
+      "originalSha256": "75f09b33f98cb22ecf14f071b60e2c508d9c727f45d7d8a65921a1e1c05a51bb",
+      "width": 512,
+      "height": 389,
+      "sha256": "0c5c18911b0a95129708ce95d55147ea16c752895d31e7f392f439ab749e8850",
+      "gitBlob": "914fc0dcbca7c01dacc1fb3d5023539beee27062",
+      "bytes": 173088,
+      "variantId": "lisbon_desterro-v2",
+      "placeId": "lisbon_desterro",
+      "review": "reference_review",
+      "license": "project_asset",
+      "creator": "History Go",
+      "licenseUrl": null,
+      "approved": false,
+      "placeFile": "data/places/subkultur/europe/portugal/lisbon/places_lisbon_subkultur/lisbon_desterro.json",
+      "canonicalName": "Desterro",
+      "visualReview": {
+        "approved": false,
+        "status": "reference_review_pending_activation",
+        "date": "2026-12-31",
+        "reviewedGitBlob": "914fc0dcbca7c01dacc1fb3d5023539beee27062",
+        "reference": "https://darc.pt/about/ ; https://www.openstreetmap.org/node/3686322149 ; https://www.openstreetmap.org/way/98125379 ; https://services.arcgis.com/1dSrzEWVQn5kHHyK/arcgis/rest/services/Edificado_e_Vias/FeatureServer/0/query ; https://socgeografialisboa.pt/v2/wp-content/uploads/2019/06/SGL-Boletim-135.pdf#page=80 ; https://www.flickr.com/photos/biblarte/11854943775/",
+        "note": "Illustrasjon – ikke fotografi. Original KI-generert History Go-kartillustrasjon av det historiske modernistiske Cassiano Branco-gatemiljøet 5–11, med DARC i vertshuset nr. 7. Basert på historisk gruppemotiv, dokumentert arkitektur og faktisk flyfoto; representativ historisk husrekke, ikke en eksakt nåværende fasade eller inngang til DARC. Ikke det tidligere hospitalet. Ingen kopierte kildepiksler. Original PNG bevart byte-identisk, separat tapsfri WebP med alpha. V1 bevart. Inaktiv K1: separat kildebasert kartpunkt må vurderes; ingen aktivering, koordinatendring, GPS, radius, adgang eller rute. Ilustração de contexto histórico, não fotografia nem entrada atual."
+      }
+    },
+    {
+      "src": "bilder/kart/steder/lisbon_tribunal_constitucional-v2.webp",
+      "originalFilename": "lisbon_tribunal_constitucional-v2-original.png",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "originalSha256": "cef9822cef47c3a64ca6057d54f61e5494b8aab9fdd268e398601316bce7b205",
+      "width": 512,
+      "height": 348,
+      "sha256": "6f4df6f38da1855f55286b02c63e3686af66adabba83dc652fd45c5b5b16a250",
+      "gitBlob": "d546e3360f63fd6c6911b677480ddac84756d972",
+      "bytes": 184900,
+      "variantId": "lisbon_tribunal_constitucional-v2",
+      "placeId": "lisbon_tribunal_constitucional",
+      "review": "reference_review",
+      "license": "project_asset",
+      "creator": "History Go",
+      "licenseUrl": null,
+      "approved": false,
+      "placeFile": "data/places/politikk/europe/portugal/lisbon/places_lisbon_politikk/lisbon_tribunal_constitucional.json",
+      "canonicalName": "Tribunal Constitucional / Palácio Ratton",
+      "visualReview": {
+        "approved": false,
+        "status": "reference_review_pending_activation",
+        "date": "2026-12-31",
+        "reviewedGitBlob": "d546e3360f63fd6c6911b677480ddac84756d972",
+        "reference": "https://www.tribunalconstitucional.pt/tc/contactos.html ; https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=72428 ; https://www.tribunalconstitucional.pt/tc/content/files/tc_ebook_relactiv2013/files/assets/common/downloads/TC_Relatorio_Atividades_2012_13.pdf#page=24 ; https://www.trienaldelisboa.com/ohl/espaco/palacio-ratton-tribunal-constitucional-2/ ; https://www.openstreetmap.org/way/200699369 ; https://services.arcgis.com/1dSrzEWVQn5kHHyK/arcgis/rest/services/Edificado_e_Vias/FeatureServer/0/query",
+        "note": "Illustrasjon – ikke fotografi. Original KI-generert History Go-kartillustrasjon av Palácio Rattons offentlig dokumenterte historiske nyklassisistiske fasademotiv, med fransk arkitekturpreg og representativt stilisert sentralt steinparti. Basert på offentlig fasadefoto, dokumentasjon og flyfoto uten kopierte kildepiksler. Forenklet kunstmotiv, ikke eksakt nåværende fasade, teknisk plan, inngang, rute eller institusjonsdetaljer. V1 symbolmotiv bevart. Original alpha PNG bevart byte-identisk, separat tapsfri WebP. Inaktiv K1, ingen aktivering eller koordinatendring, GPS, radius, fysisk tilgang eller rute. Ilustração histórica, não fotografia ou entrada."
+      }
+    },
+    {
+      "src": "bilder/kart/steder/lisbon_casa_dos_estudantes_do_imperio-v2.webp",
+      "originalFilename": "cei-v2-original.png",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "originalSha256": "d270e58ec78dc1253067c4f9547e4795c195ade6043e887c930ac26eca29acad",
+      "width": 512,
+      "height": 368,
+      "sha256": "11a3a40e9a5d0a9e019aef4780293e334140f1c1bb06a8e40bb56621c86aca38",
+      "gitBlob": "9d406d39ab3fb9df7de3c4b8c3a842c5d75c9b22",
+      "bytes": 252246,
+      "variantId": "lisbon_casa_dos_estudantes_do_imperio-v2",
+      "placeId": "lisbon_casa_dos_estudantes_do_imperio",
+      "review": "reference_review",
+      "license": "project_asset",
+      "creator": "History Go",
+      "licenseUrl": null,
+      "approved": false,
+      "placeFile": "data/places/litteratur/europe/portugal/lisbon/places_lisbon_litteratur/lisbon_casa_dos_estudantes_do_imperio.json",
+      "canonicalName": "Casa dos Estudantes do Império",
+      "symbolicDisclosure": {
+        "nb": "Historisk, fri illustrasjon av CEIs fasademotiv slik det er dokumentert i 1961, ikke dagens boligbygg, minneplate eller inngang.",
+        "pt": "Ilustração histórica livre da fachada da CEI documentada em 1961, não o edifício residencial atual, nem a placa comemorativa ou a entrada."
+      },
+      "visualReview": {
+        "approved": false,
+        "status": "reference_review_pending_activation",
+        "date": "2026-12-31",
+        "reviewedGitBlob": "9d406d39ab3fb9df7de3c4b8c3a842c5d75c9b22",
+        "reference": "https://www.uccla.pt/sites/default/files/catalogo_cei.pdf#page=26 ; https://repositorio.iscte-iul.pt/server/api/core/bitstreams/7e6fd3b0-73c6-4b7c-bddd-972fd460e0ee/content#page=7 ; https://www.uccla.pt/multimedia/lugares-e-memorias-da-casa-dos-estudantes-do-imperio ; https://agc.sg.mai.gov.pt/details?id=587653",
+        "note": "Illustrasjon – ikke fotografi. Original KI-generert History Go-kartillustrasjon av tidligere Casa dos Estudantes do Império inspirert av den offentlig dokumenterte 1961-fasaden (UCCLA-katalog s.50, fotograf Augusto de Jesus Fernandes/AF-CML), med lys stein, buede vinduspar, smijernsrekkverk og et representativt toetasjes innglasset hjørneparti, samt diskrete bøker som minnemotiv. Fri historisk gjengivelse, forenklet vindusrytme, ikke eksakt nåværende fasade, privat boligdetalj, interiør, inngang eller minneplate. Faktisk kildefoto og ni ulike flyfotofliser visuelt kontrollert som historisk/miljømessig referanse; ingen kildepiksler kopiert. V1 symbolmotiv bevart. Opprinnelig alpha PNG bevart byte-identisk, standard separat tapsfri 512px WebP. Lys og mørk 128/96/60/24px kontrollert. Inaktiv K1, ingen koordinatendring, GPS, radius, adgang eller fysisk besøksrute."
+      }
+    },
+    {
+      "placeId": "lisbon_casa_dos_bicos",
+      "variantId": "lisbon_casa_dos_bicos-v2",
+      "src": "bilder/kart/steder/lisbon_casa_dos_bicos-v2.webp",
+      "originalFilename": "lisbon_casa_dos_bicos-v2-original.png",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "originalSha256": "69d471d19773f7f8f4bc30718e008c164a4da03cbeae612ae6a5fcbf49a28f3f",
+      "width": 512,
+      "height": 369,
+      "sha256": "30348206252cda26bdab4e1f785e3d559d2a792ed0658da0ea736d8e6640affc",
+      "gitBlob": "24bba4e8c1cd0c4fec59cecb9befa661eaa9253e",
+      "bytes": 280192,
+      "placeFile": "data/places/litteratur/europe/portugal/lisbon/places_lisbon_litteratur/lisbon_casa_dos_bicos.json",
+      "canonicalName": "Casa dos Bicos / Fundação José Saramago",
+      "review": "reference_review",
+      "approved": true,
+      "creator": "History Go",
+      "license": "project_asset",
+      "licenseUrl": null,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "24bba4e8c1cd0c4fec59cecb9befa661eaa9253e",
+        "date": "2026-12-31",
+        "reference": "https://www.josesaramago.org/contactos-e-informacoes/ ; https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=70460 ; https://www.josesaramago.org/wp-content/uploads/2024/09/ca_dentro_la_fora_2024_2025.pdf ; https://commons.wikimedia.org/wiki/File:Casa_dos_Bicos_2.jpg ; https://commons.wikimedia.org/wiki/File:Casa_dos_bicos.jpg ; https://www.openstreetmap.org/way/96628628 ; https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+        "note": "Illustrasjon – ikke fotografi. Ny original KI-generert History Go-kartillustrasjon basert på faktisk visuelt kontrollerte 2010/2024-bakkefoto, Saramago-stiftelsens og kulturminneregisterets dokumentasjon, navngitt OSM-geometri og ni ulike flyfotofliser. Lys pyramidehogd stein, asymmetriske øvre vinduspar, sentral trebuet gruppe, rød takkant og stilisert underetasje. Kunstnerisk forenkling, ikke oppmålt fasade eller inngang. Ingen kildepiksler eller banner kopiert. Original alpha PNG bevart byte-identisk, separat tapsfri 512px WebP. Lys/mørk 128/60/36px og sammenlikning med V1 kontrollert. V1 uendret som arkiv; kun visning ved allerede aktiv steds-ID, ingen koordinat, GPS, radius, rute eller fysisk tilgang endret. Ilustração original, não fotografia, planta ou entrada."
+      }
+    },
+    {
+      "placeId": "lisbon_elevador_de_santa_justa",
+      "variantId": "lisbon_elevador_de_santa_justa-v2",
+      "src": "bilder/kart/steder/lisbon_elevador_de_santa_justa-v2.webp",
+      "originalFilename": "lisbon_elevador_de_santa_justa-v2-original.png",
+      "originalSize": [
+        1024,
+        1536
+      ],
+      "originalSha256": "0de40e5926a8a63dcbe94b8c53ed7e3d7596c3ae317f4ac9da650866d6d2a49e",
+      "width": 251,
+      "height": 512,
+      "sha256": "e2c8a24fd0951b407c9b6b763aa648284b6fc324985c03e18cbc3361a664a6fe",
+      "gitBlob": "2dd1a9b01323c15881b0b7fe7a0a06dbced3a938",
+      "bytes": 90658,
+      "placeFile": "data/places/by/europe/portugal/lisbon/places_lisbon_by/lisbon_elevador_de_santa_justa.json",
+      "canonicalName": "Elevador de Santa Justa",
+      "review": "reference_review",
+      "approved": true,
+      "creator": "History Go",
+      "license": "project_asset",
+      "licenseUrl": null,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "2dd1a9b01323c15881b0b7fe7a0a06dbced3a938",
+        "date": "2026-12-31",
+        "reference": "https://www.carris.pt/descubra/frota/elevador/ ; https://equipamentos-historicos.carris.pt/historia/ ; https://imovel.patrimoniocultural.gov.pt/detalhes.php?code=70141 ; https://commons.wikimedia.org/wiki/File:Santa_Justa_lift.jpg ; https://commons.wikimedia.org/wiki/File:ElevadorDeSantaJusta-Lisbon.jpg ; https://www.openstreetmap.org/way/115238861 ; https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer",
+        "note": "Illustrasjon – ikke fotografi. Ny original KI-generert History Go-kartillustrasjon av det historiske heistårnet basert på faktisk visuelt kontrollerte 2005/2009-bakkefoto, Carris og statlig kulturminnedokumentasjon, navngitt OSM-geometri og ni ulike flyfotofliser. Slank nygotisk jernsjakt, øvre utkragede gallerier og forkortet overdekket gangbro. Kunstnerisk forenkling, ikke oppmåling eller rute. Carris dokumenterer fortsatt stengt historisk transportanlegg; ingen drifts- eller adgangspåstand. Ingen kildepiksler kopiert. Original alpha PNG bevart byte-identisk, separat tapsfri 512px WebP. Lys/mørk 128/60/36px og sammenlikning med V1 kontrollert. V1 uendret som arkiv; kun visning ved allerede aktiv steds-ID, ingen koordinat, GPS, radius, rute eller fysisk tilgang endret. Ilustração original, não fotografia, rota ou acesso."
       }
     }
   ]
