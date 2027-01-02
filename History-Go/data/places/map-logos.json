@@ -2476,6 +2476,26 @@
     {
       "placeId": "tronsmo_bokhandel",
       "src": "bilder/kart/steder/tronsmo_bokhandel-v2.webp"
+    },
+    {
+      "placeId": "mariakirken_ruin_oslo",
+      "src": "bilder/kart/steder/mariakirken_ruin_oslo-v2.webp"
+    },
+    {
+      "placeId": "clemenskirken_ruin_oslo",
+      "src": "bilder/kart/steder/clemenskirken_ruin_oslo-v2.webp"
+    },
+    {
+      "placeId": "lambertseter_gard",
+      "src": "bilder/kart/steder/lambertseter_gard-v2.webp"
+    },
+    {
+      "placeId": "kunsthall_oslo",
+      "src": "bilder/kart/steder/kunsthall_oslo-v267-c2.webp"
+    },
+    {
+      "placeId": "tbs_gallery",
+      "src": "bilder/kart/steder/tbs_gallery-v268.webp"
     }
   ],
   "candidates": [
@@ -29432,11 +29452,11 @@
       "bytes": 158104,
       "variantId": "mariakirken_ruin_oslo-v2",
       "placeId": "mariakirken_ruin_oslo",
-      "review": "reference_review",
+      "review": "source_based_realistic_approved",
       "license": "CC BY-SA 4.0",
       "creator": "History Go (KI-illustrasjon med fotoreferanse: Helge Høifødt / Wikimedia Commons)",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "approved": false,
+      "approved": true,
       "placeFile": "data/places/historie/oslo/places_historie/mariakirken_ruin_oslo.json",
       "canonicalName": "Mariakirken-ruinen",
       "symbolicDisclosure": {
@@ -29444,12 +29464,12 @@
         "pt": "Ilustração – não fotografia. Motivo simplificado da ruína atual de Mariakirken, baseado em fontes; não é uma reconstrução nem um ponto de visita medido."
       },
       "visualReview": {
-        "approved": false,
-        "status": "reference_review_pending_activation",
+        "approved": true,
+        "status": "approved",
         "reviewedGitBlob": "eb281f76564698a6907bb27d774fafea9c2b0936",
         "date": "2027-01-01",
         "reference": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/42178?f=json ; https://www.openstreetmap.org/way/257875433 ; https://commons.wikimedia.org/wiki/File:Mariakirken_ruinen_sett_mot_vannspeilet_og_Kong_H%C3%A5kon_5.s_gate.jpg ; https://commons.wikimedia.org/wiki/File:Mariakirken_ruinen_med_ny_bebyggelse_langs_H%C3%A5kon_Vs_gate_og_Nordenga_bru_i_bakgrunnen.jpg ; https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/152533/277817 ; https://www.oslo.kommune.no/natur-kultur-og-fritid/kunst-og-kultur/kultureiendommer/middelalderparken/",
-        "note": "Illustrasjon – ikke fotografi. Forenklet nåværende ruin med bredt vestparti, langskip, sørvendt tverrarm og østlig kor, rødlige teglpartier og grå stein. Moderne stolpemarkører er skjematiske, ikke oppmålt. Ikke rekonstruksjon av middelalderkirke. Naturtro selvstendig KI-miniatyr, fotoreferanser Helge Høifødt / Wikimedia Commons CC BY-SA 4.0, samme lisens og kreditering; ikke kildefotopiksler eller flyfotopiksler. Faktisk OSM named ruin way 257875433 v8 og RA kulturminne 42178, begge verifisert. Eksisterende canonical punkt ligger innenfor begge polygoner, 6.58m fra navngitt ruinens centroid. 25 faktiske z19 flyfotofliser kontrollert; ingen koordinatendring. © OpenStreetMap contributors for faktiske geografiske opplysninger. Original PNG1536×1024 bevart, separat tapsfri WebP512×341 med reell alfa kontrollert ved 24/40/64/96/160/320px. 48 native LOD-kombinasjoner totalt (594 geografiske features per sted, åtte low-zoom fallbacks per sted), alle 15.8+ klare; touch+badges min åpning 79,7 mappiksler for Mariakirken og 46,6 for Clemenskirken. 8/8 lokale firebredde Chrome resolver/CSS-fixtures, sticky merker og People; ikke autentisert produksjonsapp. Inaktiv K1; GPS, radius, adgang, quiz, People og øvrige motiver uendret."
+        "note": "Illustrasjon – ikke fotografi. Forenklet nåværende ruin med bredt vestparti, langskip, sørvendt tverrarm og østlig kor, rødlige teglpartier og grå stein. Moderne stolpemarkører er skjematiske, ikke oppmålt. Ikke rekonstruksjon av middelalderkirke. Naturtro selvstendig KI-miniatyr, fotoreferanser Helge Høifødt / Wikimedia Commons CC BY-SA 4.0, samme lisens og kreditering; ikke kildefotopiksler eller flyfotopiksler. Faktisk OSM named ruin way 257875433 v8 og RA kulturminne 42178, begge verifisert. Eksisterende canonical punkt ligger innenfor begge polygoner, 6.58m fra navngitt ruinens centroid. 25 faktiske z19 flyfotofliser kontrollert; ingen koordinatendring. © OpenStreetMap contributors for faktiske geografiske opplysninger. Original PNG1536×1024 bevart, separat tapsfri WebP512×341 med reell alfa kontrollert ved 24/40/64/96/160/320px. 48 native LOD-kombinasjoner totalt (594 geografiske features per sted, åtte low-zoom fallbacks per sted), alle 15.8+ klare; touch+badges min åpning 79,7 mappiksler for Mariakirken og 46,6 for Clemenskirken. 8/8 lokale firebredde Chrome resolver/CSS-fixtures, sticky merker og People; ikke autentisert produksjonsapp. K2: gjennomgått naturtro motiv med eksisterende verified site-center og native LOD/Badge-fixtures. GPS, radius, adgang, quiz, People og øvrige motiver uendret."
       }
     },
     {
@@ -29467,11 +29487,11 @@
       "bytes": 124626,
       "variantId": "clemenskirken_ruin_oslo-v2",
       "placeId": "clemenskirken_ruin_oslo",
-      "review": "reference_review",
+      "review": "source_based_realistic_approved",
       "license": "CC BY-SA 4.0",
       "creator": "History Go (KI-illustrasjon med fotoreferanse: Sgraff29 og Helge Høifødt / Wikimedia Commons)",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "approved": false,
+      "approved": true,
       "placeFile": "data/places/historie/oslo/places_historie/clemenskirken_ruin_oslo.json",
       "canonicalName": "Clemenskirkeruinen",
       "symbolicDisclosure": {
@@ -29479,12 +29499,109 @@
         "pt": "Ilustração – não fotografia. Motivo simplificado da ruína atual de Clemenskirken, baseado em fontes; não é uma reconstrução nem um ponto de visita medido."
       },
       "visualReview": {
-        "approved": false,
-        "status": "reference_review_pending_activation",
+        "approved": true,
+        "status": "approved",
         "reviewedGitBlob": "d114991a7e36b78cc54bde1c958cbcdba8a3ad31",
         "date": "2027-01-01",
         "reference": "https://api.ra.no/LokaliteterEnkeltminnerOgSikringssoner/collections/lokaliteter/items/51949?f=json ; https://www.openstreetmap.org/way/111548139 ; https://commons.wikimedia.org/wiki/File:Ruinene_av_Clemenskirken_i_Oslo.jpg ; https://commons.wikimedia.org/wiki/File:Clemenskirker_ruinen_sett_mot_Erik_Schias_plass_og_Geitabru.jpg ; https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/152531/277822 ; https://www.oslo.kommune.no/natur-kultur-og-fritid/kunst-og-kultur/kultureiendommer/middelalderparken/",
-        "note": "Illustrasjon – ikke fotografi. Forenklet nåværende ruin med toskipet langhus, tre frittstående pilarfundamenter i midtlinjen, smalere kor og lave murer. V1 avvist: fjerde frittstående pilar. V2 har tre søylefundamenter. Ikke rekonstruksjon av middelalderkirke. Naturtro selvstendig KI-miniatyr, fotoreferanser Sgraff29 og Helge Høifødt / Wikimedia Commons CC BY-SA 4.0, samme lisens og kreditering; ikke kildefotopiksler eller flyfotopiksler. Faktisk OSM named ruin way 111548139 v5 og RA kulturminne 51949, begge verifisert. Eksisterende canonical punkt ligger innenfor begge polygoner, 4.04m fra navngitt ruinens centroid. 25 faktiske z19 flyfotofliser kontrollert; ingen koordinatendring. © OpenStreetMap contributors for faktiske geografiske opplysninger. Original PNG1536×1024 bevart, separat tapsfri WebP512×341 med reell alfa kontrollert ved 24/40/64/96/160/320px. 48 native LOD-kombinasjoner totalt (594 geografiske features per sted, åtte low-zoom fallbacks per sted), alle 15.8+ klare; touch+badges min åpning 79,7 mappiksler for Mariakirken og 46,6 for Clemenskirken. 8/8 lokale firebredde Chrome resolver/CSS-fixtures, sticky merker og People; ikke autentisert produksjonsapp. Inaktiv K1; GPS, radius, adgang, quiz, People og øvrige motiver uendret."
+        "note": "Illustrasjon – ikke fotografi. Forenklet nåværende ruin med toskipet langhus, tre frittstående pilarfundamenter i midtlinjen, smalere kor og lave murer. V1 avvist: fjerde frittstående pilar. V2 har tre søylefundamenter. Ikke rekonstruksjon av middelalderkirke. Naturtro selvstendig KI-miniatyr, fotoreferanser Sgraff29 og Helge Høifødt / Wikimedia Commons CC BY-SA 4.0, samme lisens og kreditering; ikke kildefotopiksler eller flyfotopiksler. Faktisk OSM named ruin way 111548139 v5 og RA kulturminne 51949, begge verifisert. Eksisterende canonical punkt ligger innenfor begge polygoner, 4.04m fra navngitt ruinens centroid. 25 faktiske z19 flyfotofliser kontrollert; ingen koordinatendring. © OpenStreetMap contributors for faktiske geografiske opplysninger. Original PNG1536×1024 bevart, separat tapsfri WebP512×341 med reell alfa kontrollert ved 24/40/64/96/160/320px. 48 native LOD-kombinasjoner totalt (594 geografiske features per sted, åtte low-zoom fallbacks per sted), alle 15.8+ klare; touch+badges min åpning 79,7 mappiksler for Mariakirken og 46,6 for Clemenskirken. 8/8 lokale firebredde Chrome resolver/CSS-fixtures, sticky merker og People; ikke autentisert produksjonsapp. K2: gjennomgått naturtro motiv med eksisterende verified site-center og native LOD/Badge-fixtures. GPS, radius, adgang, quiz, People og øvrige motiver uendret."
+      }
+    },
+    {
+      "src": "bilder/kart/steder/lambertseter_gard-v2.webp",
+      "originalFilename": "lambertseter-v2-original.png",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "originalSha256": "2c72e8885d387886cf0bb529ed47ce6208a80da031f5dd85c627269b1c9129ce",
+      "width": 512,
+      "height": 341,
+      "sha256": "1aecc77f1a861880f47b391c769c819d8fbc1a4c7b5f3df9822f12325640931b",
+      "gitBlob": "afb5d21273cb5f71ef2bb1f7dc1ac8610363b491",
+      "bytes": 131504,
+      "variantId": "lambertseter_gard-v2",
+      "placeId": "lambertseter_gard",
+      "review": "source_based_realistic_approved",
+      "license": "CC BY-SA 3.0",
+      "creator": "History Go (KI-illustrasjon med fotoreferanse: Rart / Wikimedia Commons)",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "approved": true,
+      "placeFile": "data/places/historie/oslo/places_historie_oslo_kultureiendommer_batch_10/lambertseter_gard.json",
+      "canonicalName": "Lambertseter gård",
+      "symbolicDisclosure": {
+        "nb": "Illustrasjon – ikke fotografi. Kildebasert forenklet motiv av bevart våningshus. Ikke en oppmåling eller bekreftet besøksinngang.",
+        "pt": "Ilustração – não fotografia. Motivo simplificado da casa preservada, baseado em fontes; não é levantamento arquitetónico nem entrada de visita verificada."
+      },
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "afb5d21273cb5f71ef2bb1f7dc1ac8610363b491",
+        "date": "2027-01-01",
+        "reference": "https://www.openstreetmap.org/way/159296981 ; https://ws.geonorge.no/adresser/v1/sok?sok=Langb%C3%B8lgen+2C%2C+Oslo&treffPerSide=20 ; https://lambertsetergaard.no/om-garden/ ; https://commons.wikimedia.org/wiki/File:Lambertseter_g%C3%A5rd_1.JPG ; https://commons.wikimedia.org/wiki/File:Lambertseter_g%C3%A5rd_2.JPG ; https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/152620/277891",
+        "note": "Illustrasjon – ikke fotografi. 30 faktiske z19 flyfotofliser og to dokumentarfotografier kontrollert. Selvstendig KI-miniatyr med naturtro hvitt våningshus, mørkt saltak, to piper, glassveranda nede og åpne søyler oppe; V1 avvist pga oppdiktet hageinngang/trapp. Fotoreferanse Rart / Wikimedia Commons CC BY-SA 3.0, samme lisens og kreditering. Ingen kilde- eller flyfotopiksler. Geonorge 2C 59.87208559536245,10.814247632541534 ligger 3,5m innenfor navngitt OSM-bygg way159296981v3 © OpenStreetMap contributors. Gammel GPS 2B/r60 beholdes, kun godkjent digital kartretting via mapDisplayCoordinate. Full PNG1536×1024 uendret; separat tapsfri WebP512×341 med reell alfa. Forenklet bygningsmotiv, ingen påstand om inngang. Faktisk native kartkode med alle 1545 geografiske features: 36 zoom/touch/badge-kombinasjoner, 12 fjerne fallbacks ved zoom under 11,5, 24 synlige uten overlapp ved zoom 11,5+. Minimumsbuffer 11,4 px ved touch+badge ved zoom 11,5; 627,3 px ved 15,8. Fire faktiske Chrome fixture-bredder 360/390/768/1440 med native registry og CSS: kartikon ved People og Merker blir stående under beskjæring, riktig bilde 512×341, inaktiv K1 viser ikke kartikon. Ingen autentisert produksjonsapp påstås. K2 kun etter separat godkjent digital kartretting er offentlig og K1 er testet og verifisert. Ingen GPS/radius/adgangsendring."
+      }
+    },
+    {
+      "placeId": "kunsthall_oslo",
+      "variantId": "kunsthall_oslo-v267-c2",
+      "src": "bilder/kart/steder/kunsthall_oslo-v267-c2.webp",
+      "originalFilename": "kunsthall_oslo-v267-c2-original.png",
+      "originalSize": [
+        1536,
+        1024
+      ],
+      "originalSha256": "7a107a310e74f977b634c2a12080d819218fc8d4e72b8fba14d2e06577b82ec2",
+      "width": 512,
+      "height": 333,
+      "sha256": "f0b1ce916483578ace3cbd4cd31fcc4963b9572b747d291e0c4c1b1c4f62ad58",
+      "gitBlob": "2ec3ec8805619657bc99c3fcbf567f65fc6eec86",
+      "bytes": 231904,
+      "placeFile": "data/places/kunst/oslo/places_kunst/kunsthall_oslo.json",
+      "canonicalName": "Kunsthall Oslo",
+      "review": "reference_review",
+      "approved": true,
+      "creator": "History Go",
+      "license": "project_asset",
+      "licenseUrl": null,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "2ec3ec8805619657bc99c3fcbf567f65fc6eec86",
+        "date": "2027-01-01",
+        "reference": "https://commons.wikimedia.org/wiki/File:Brinken_20_og_Kj%C3%B8lberggata_21,_Oslo.jpg ; https://mad.no/prosjekter/factory-toyen/ ; https://grindaker.no/projects/kjolberggata-21/ ; https://kunstavisen.no/nyheter/kunsthall-oslo-flytter-til-toyen",
+        "note": "Original redaksjonell KI-generert History Go-kartillustrasjon av Kunsthall Oslos nåværende galleri fra 2026 i Factory Tøyen, historisk tekstilfabrikk Kjølberggata21. Korrigert morfologi etter Ssu 2023 CC BY-SA4 og Mad/Grindaker byggfakta: enkel gavl med asymmetriske sparsomme vinduer, tre hovedrekker av smale industrivinduer i langfasaden, tegl og lav inngang. Ingen kildepiksler, kunstverk eller nabobygg kopiert. Original PNG bevart privat, pikselidentisk tapsfri 512×333 WebP, transparent tett beskåret og kontrollert 40/64/96/128 px på tre bakgrunner. Offisiell Geonorge adresse, avvik0,00275m, minimum nominell radiusavstand22,214m til Klosterenga. Faktisk lokal History Go Chromium basert på main23271657: måltrykk mobil/desktop z16/18 4/4; toveis delte utsnitt mot Kampen kirke og Klosterenga skulpturpark mobil z15/desktop z16 8/8, korrekte separate PlaceCards og eksakte logoer; alle åtte mål-logoer straks synlige, faktisk Carto-kartgrunnlag. Etter test endret main bare separate Fagverk-filer og V266 kartlogo; kart-runtime/kilde/peers uendret. Ingen punkt-, radius-, stedskort-, kartmotor- eller åpningstidsendring. CI/publisering avventer."
+      }
+    },
+    {
+      "placeId": "tbs_gallery",
+      "variantId": "tbs_gallery-v268",
+      "src": "bilder/kart/steder/tbs_gallery-v268.webp",
+      "originalSize": [
+        1774,
+        887
+      ],
+      "originalSha256": "60e9590f978329708728aea8d2f9bbc978231fddae50266a33a6c19e428ba12d",
+      "width": 512,
+      "height": 226,
+      "sha256": "8505a98658dbb1530fb71f2301d8075d6eb9ff8c34f128901e8387169c50bd9b",
+      "gitBlob": "8a1330b565a6898bcada97a73bc92cdc43e7fef8",
+      "bytes": 136938,
+      "placeFile": "data/places/kunst/oslo/places_kunst/tbs_gallery.json",
+      "originalFilename": "tbs_gallery-v268-original.png",
+      "canonicalName": "TBS Gallery",
+      "review": "reference_review",
+      "approved": true,
+      "creator": "History Go",
+      "license": "project_asset",
+      "licenseUrl": null,
+      "visualReview": {
+        "approved": true,
+        "status": "approved",
+        "reviewedGitBlob": "8a1330b565a6898bcada97a73bc92cdc43e7fef8",
+        "date": "2027-01-02",
+        "reference": "https://commons.wikimedia.org/wiki/File:Oscars_gate_23.jpg ; https://tbsgalleri.no/kontakt-oss/ ; https://tbsgalleri.no/om-oss/ ; https://oslobyleksikon.no/side/Oscars_gate",
+        "note": "Original redaksjonell KI-generert History Go-kartillustrasjon av den historiske villaen i Oscars gate23, som huser TBS Gallery fra 2019. Fasadens morfologi er kontrollert mot Jan-Tore Egge 2016 CC BY-SA4 og galleriets egne bygningsopplysninger: ferskenfarget puss, rød teglsteinstekking, sentralt lavt trekantgavlparti med tre loftsvinduer, symmetrisk femdelt hovedfasade, glassdør, lave trinn og dempet mørkegrønne vindusrammer. Representative detaljer forenklet, ikke dokumentarisk oppmåling. Ingen kildepiksler, kunstverk, skilt, private detaljer eller nabobygg kopiert. Original PNG1774×887 bevart privat, pikselidentisk tapsfri 512×226 WebP, transparent tett beskåret og kontrollert 40/64/96/128 px på tre bakgrunner. Offisiell Geonorge-adresse avviker 0,00274m fra eksisterende pin; minimum nominell radiusavstand87,04m, nærmeste godkjente illustrasjon Litteraturhuset258,06m. Ingen punkt-, radius-, stedskort-, kartmotor- eller åpningstidsendring. Faktisk lokal History Go Chromium med eksakt kart-runtime e1c010b/edac676e, ferske Carto-kartfliser og toveis separate utsnitt: mobil seks av seks; desktop alle seks faktiske klikk til riktig PlaceCard, fire komplette i første runde, de to gjenstående stedskortvisningene bekreftet i målrettede naturlige etterkontroller. TBS/Litteraturhuset og TBS/Uranienborg kirke ved z15 mobil/z16 desktop, TBS ved z16 og18. Alle tolv særskilte ruter og riktige synlige logoer er verifisert; tidlig testventing på travelt hodeløst miljø var for kort, avsluttende transform og synsfelt kontrollert uten tvungen rulling i etterkontroll. Ingen kartmotorendring i denne kandidaten. Separat kilderettelse #9173 er publisert med eksakte offentlige JS- og index-filer; to målrettede faktiske kontrollruter ble også bestått med samme kilderettelse i privat test. CI for denne illustrasjonen avventer."
       }
     }
   ]
